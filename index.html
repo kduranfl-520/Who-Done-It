@@ -666,16 +666,16 @@ html,body{min-height:100%;height:100%}
 .kwt{font:700 17px/1.2 Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:#8b2a1c;margin-bottom:8px}
 .kwbox p{margin:0 0 14px;font-size:14px;line-height:1.45}
 .ktoast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9998;max-width:300px;width:max-content;background:#8b2a1c;color:#fff7e6;border:2px solid #f6efdc;border-radius:8px;padding:10px 14px;font:700 14px/1.3 Georgia,serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
-.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
-.bbox{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #7a6238;border-radius:10px;background:rgba(0,0,0,.14)}
-.bbox:last-child:nth-child(odd){grid-column:1/-1}
-.bbox b{font:700 15px/1.2 Georgia,serif}
-.bbox small{opacity:.75;font-size:12px}
-.bbox .bt{font:700 26px/1.15 "Courier New",monospace;letter-spacing:.02em}
-.bbox.none .bt{opacity:.4}
-.bbox.fresh{border-color:#e0b13f;background:rgba(224,177,63,.2);box-shadow:0 0 0 2px #e0b13f,0 0 16px rgba(224,177,63,.65);animation:bestpulse 1.8s ease-in-out infinite}
-.bbox.fresh small{opacity:1;font-weight:700}
-@keyframes bestpulse{50%{box-shadow:0 0 0 2px #e0b13f,0 0 26px rgba(224,177,63,.95)}}
+.bpanel{padding-bottom:10px}
+.bseg{margin-bottom:0}
+.bchip{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:8px;background:#eadfc4;color:#2a2118;border:1px solid #c9b88f;box-shadow:0 1px 0 #0003;padding:3px 0}
+.bchip b{font:700 12px/1.1 Georgia,serif}
+.bchip .bt{font:700 13px/1.1 "Courier New",monospace;letter-spacing:-.02em}
+.bchip.none .bt{opacity:.45}
+html.dark .bchip{background:#3a3f48;color:#e8e2d0;border-color:#555c68}
+.bchip.fresh{background:#f3d77a;color:#3a2a05;border-color:#e0b13f;box-shadow:0 0 0 2px #e0b13f,0 0 14px rgba(224,177,63,.8);animation:bestpulse 1.8s ease-in-out infinite}
+.bchip.fresh b::before{content:"★ "}
+@keyframes bestpulse{50%{box-shadow:0 0 0 2px #e0b13f,0 0 24px rgba(224,177,63,1)}}
 .newbest{font:700 16px/1.3 Georgia,serif;color:#b8860b;margin:4px 0}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
@@ -4708,7 +4708,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '32 · Dec 1';
+const APP_VERSION = '33 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -4886,12 +4886,10 @@ function showMenu(m) {
     if (!confirm('Reset your solved count, streak, best time, points and in-progress puzzles? Your settings stay.')) return;
     save.pts = 0; save.solved = {}; save.streak = {}; save.best = {}; save.cases = []; save.lvl = {}; save.fresh = {}; persist(); showMenu(m);
   } });
-  main.append(h('div', { class: 'panel' }, h('h3', { text: 'Best times' }), h('div', { class: 'bgrid' }, DIFFS.map((n, i) => {
+  main.append(h('div', { class: 'panel bpanel' }, h('h3', { text: 'Best times' }), h('div', { class: 'seg bseg' }, DIFFS.map((n, i) => {
     const L = (save.lvl || {})[i], fr = !!(save.fresh && save.fresh[i]);
-    return h('div', { class: 'bbox' + (fr ? ' fresh' : '') + (L && L.best ? '' : ' none') },
-      h('b', { text: n }), h('small', { text: KILLER_SIZES[i] + ' names' }),
-      h('span', { class: 'bt', text: L && L.best ? fmt(L.best.t) : '–' }),
-      h('small', { text: L && L.best ? (fr ? '★ New best! · ' : '') + L.n + ' solved' : 'Not solved yet' }));
+    return h('div', { class: 'bchip' + (fr ? ' fresh' : '') + (L && L.best ? '' : ' none') },
+      h('b', { text: n }), h('span', { class: 'bt', text: L && L.best ? fmt(L.best.t) : '–' }));
   }))));
   main.append(resetBtn, h('div', { class: 'verline', text: 'Version ' + APP_VERSION + ' · view ' + innerWidth + 'x' + innerHeight + ' · screen ' + screen.width + 'x' + screen.height + ' · vv ' + Math.round((window.visualViewport || {}).height || 0) + ' · ch ' + document.documentElement.clientHeight + ' · sab ' + (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:0;left:0;height:env(safe-area-inset-bottom);width:1px'; document.body.appendChild(d); const v = d.offsetHeight; d.remove(); return v; })() + ' · ' + (navigator.standalone ? 'app' : 'browser') }));
   setScreen(top, main);
