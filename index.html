@@ -4349,7 +4349,7 @@ function makeStory(G) {
   MODULES.push({
     id: 'killer', name: "Who Done It", badge: 'WHO',
     desc: 'Cross out every name that breaks a clue',
-    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. Every Check and every wrong final answer adds 2 minutes to your time. Crossing off a name that no clue on screen rules out adds 10 seconds, and you get a warning after 10 of those.',
+    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. Crossing off a name that no clue on screen rules out adds 10 seconds, and you get a warning after 10 of those. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
     create(seed, level, ctx, diff) {
       R = rngFrom(seed);
       const size = KILLER_SIZES[diff];
@@ -4374,7 +4374,7 @@ function makeStory(G) {
         nameEls.forEach((e, i) => e.className = 'knm' + (crossed.has(i) ? ' out' + (live() ? (i === G.ki ? ' bad' : ' ok') : '') : '') + (over && i === G.ki ? ' killer' : ''));
         count.textContent = left() + ' of ' + G.names.length + ' left';
       }
-      const penalize = why => { if (replaying) return; cur.wrong = (cur.wrong || 0) + 1; cur.t += 120; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); msg.textContent = why + ' +2:00 added to your time.'; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why + ' Two minutes have been added to your time.'); };
+      const penalize = why => { if (replaying) return; if ((cur.unexp || 0) < 10) { msg.textContent = why; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why); return; } cur.wrong = (cur.wrong || 0) + 1; cur.t += 120; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); msg.textContent = why + ' +2:00 added to your time.'; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why + ' Two minutes have been added to your time.'); };
       function finish() { over = true; stamp.className = 'kstamp on'; render(); msg.textContent = 'The killer is ' + G.names[G.ki] + '.'; ctx.win({ note: story.outro }); }
       let unexpNote = '';
       function popBox(title, text) {
@@ -4699,7 +4699,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '29 · Dec 1';
+const APP_VERSION = '30 · Dec 1';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
