@@ -4656,7 +4656,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '20 · Nov 30';
+const APP_VERSION = '21 · Nov 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4700,7 +4700,8 @@ function saveCase() {
   if (!cur || !cur.caseId || cur.saving === false) return;
   const pd = document.querySelector('.pad');
   const pad = pd ? pd.value : '';
-  if (!cur.actions.length && !pad && !cur.won) return;
+  const pw0 = document.querySelector('.pwrap');
+  if (!cur.actions.length && !pad && !cur.won && !(pw0 && pw0.scrollTop > 40)) return;
   if (!save.cases) save.cases = [];
   let c = save.cases.find(x => x.id === cur.caseId);
   if (!c) {
@@ -4708,7 +4709,7 @@ function saveCase() {
     c = { id: cur.caseId, m: cur.m.id, n, seed: cur.seed, diff: cur.diff, theme: cur.theme };
     save.cases.push(c);
   }
-  c.t = cur.t; c.hints = cur.hints; c.ts = Date.now();
+  c.t = cur.t; c.hints = cur.hints; c.ts = Date.now(); c.scroll = pw0 ? pw0.scrollTop : 0;
   if (cur.won) { c.status = 'done'; delete c.actions; delete c.pad; }
   else { c.status = 'pending'; c.actions = cur.actions; c.pad = pad; }
   // keep storage bounded: newest 25 finished and newest 12 pending per puzzle
@@ -4719,7 +4720,7 @@ function saveCase() {
 }
 function resumeCase(c) {
   const m = MODULES.find(x => x.id === c.m); if (!m) return;
-  startPuzzle(m, { seed: c.seed, diff: c.diff, theme: c.theme, t: c.t, hints: c.hints, replay: c.actions || [], pad: c.pad || '', caseId: c.id });
+  startPuzzle(m, { seed: c.seed, diff: c.diff, theme: c.theme, t: c.t, hints: c.hints, replay: c.actions || [], pad: c.pad || '', caseId: c.id, scroll: c.scroll || 0 });
 }
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
@@ -5033,6 +5034,8 @@ function startPuzzle(m, opts) {
     pwrap.scrollTop = opts.scroll || 0;
     timerEl.textContent = fmt(cur.t);
   }
+  if (opts.scroll) { const rs = () => { pwrap.scrollTop = opts.scroll; }; rs(); setTimeout(rs, 150); setTimeout(rs, 500); }
+  { let _st; pwrap.addEventListener('scroll', () => { clearTimeout(_st); _st = setTimeout(() => saveCase(), 700); }); }
   if (!save.seen) save.seen = {};
   if (!save.seen[m.id]) { save.seen[m.id] = 1; persist(); showRules(m); }
   tick = setInterval(() => { if (cur && !cur.won) { cur.t++; timerEl.textContent = fmt(cur.t); if (cur.t % 10 === 0) saveCase(); } }, 1000);
