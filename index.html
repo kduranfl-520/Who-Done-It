@@ -666,6 +666,17 @@ html,body{min-height:100%;height:100%}
 .kwt{font:700 17px/1.2 Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:#8b2a1c;margin-bottom:8px}
 .kwbox p{margin:0 0 14px;font-size:14px;line-height:1.45}
 .ktoast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9998;max-width:300px;width:max-content;background:#8b2a1c;color:#fff7e6;border:2px solid #f6efdc;border-radius:8px;padding:10px 14px;font:700 14px/1.3 Georgia,serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+.bbox{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #7a6238;border-radius:10px;background:rgba(0,0,0,.14)}
+.bbox:last-child:nth-child(odd){grid-column:1/-1}
+.bbox b{font:700 15px/1.2 Georgia,serif}
+.bbox small{opacity:.75;font-size:12px}
+.bbox .bt{font:700 26px/1.15 "Courier New",monospace;letter-spacing:.02em}
+.bbox.none .bt{opacity:.4}
+.bbox.fresh{border-color:#e0b13f;background:rgba(224,177,63,.2);box-shadow:0 0 0 2px #e0b13f,0 0 16px rgba(224,177,63,.65);animation:bestpulse 1.8s ease-in-out infinite}
+.bbox.fresh small{opacity:1;font-weight:700}
+@keyframes bestpulse{50%{box-shadow:0 0 0 2px #e0b13f,0 0 26px rgba(224,177,63,.95)}}
+.newbest{font:700 16px/1.3 Georgia,serif;color:#b8860b;margin:4px 0}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4697,7 +4708,13 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '31 · Dec 1';
+const APP_VERSION = '32 · Dec 1';
+if (!save.lvl) save.lvl = {};
+if (!save.lvlInit) {
+  save.lvlInit = true;
+  (save.cases || []).filter(c => c.status === 'done' && c.m === 'killer').forEach(c => { const L = save.lvl[c.diff] || (save.lvl[c.diff] = { n: 0, best: null }); L.n++; if (!L.best || c.t < L.best.t) L.best = { t: c.t, hints: c.hints || 0, wrong: c.wrong || 0, unexp: c.unexp || 0, ts: c.ts || 0 }; });
+}
+save.fresh = {};   // the new-best highlight lasts until the app is opened again
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4854,7 +4871,7 @@ function showMenu(m) {
       h('div', {}, h('b', { text: String(save.streak[m.id] || 0) }), ' in a row'),
       h('div', {}, h('b', { text: save.best[m.id] ? fmt(save.best[m.id]) : '–' }), ' best time')),
     h('button', { class: 'btn big', text: 'Start a new puzzle', onclick: () => startPuzzle(m) }));
-  const cs = casesFor(m.id);
+  const cs = casesFor(m.id).filter(c => c.status !== 'done');
   if (cs.length) {
     const rows = cs.map(c => h('div', { class: 'crow ' + c.status },
       h('button', { class: 'cmain', disabled: c.status === 'done', onclick: () => resumeCase(c) },
@@ -4863,12 +4880,19 @@ function showMenu(m) {
           h('small', { text: (c.status === 'done' ? 'Solved in ' + fmt(c.t) + (c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : ' · no hints') + (c.unexp ? ' · ' + c.unexp + ' unexplained cross' + (c.unexp > 1 ? 'es' : '') : '') + (c.wrong ? ' · ' + c.wrong + ' wrong guess' + (c.wrong > 1 ? 'es' : '') : '') : 'In progress · ' + fmt(c.t) + ' played · tap to continue') + ' · ' + ago(c.ts) })),
         c.status === 'done' ? null : h('span', { class: 'cgo', text: '›' })),
       h('button', { class: 'cdel', title: 'Remove', text: '×', onclick: () => { save.cases = save.cases.filter(x => x.id !== c.id); persist(); showMenu(m); } })));
-    main.append(h('div', { class: 'panel' }, h('h3', { text: 'Your puzzles' }), h('div', { class: 'clist' }, rows)));
+    main.append(h('div', { class: 'panel' }, h('h3', { text: 'In progress' }), h('div', { class: 'clist' }, rows)));
   }
   const resetBtn = h('button', { class: 'resetbtn', text: 'Reset solved and in-progress puzzles', onclick: () => {
     if (!confirm('Reset your solved count, streak, best time, points and in-progress puzzles? Your settings stay.')) return;
-    save.pts = 0; save.solved = {}; save.streak = {}; save.best = {}; save.cases = []; persist(); showMenu(m);
+    save.pts = 0; save.solved = {}; save.streak = {}; save.best = {}; save.cases = []; save.lvl = {}; save.fresh = {}; persist(); showMenu(m);
   } });
+  main.append(h('div', { class: 'panel' }, h('h3', { text: 'Best times' }), h('div', { class: 'bgrid' }, DIFFS.map((n, i) => {
+    const L = (save.lvl || {})[i], fr = !!(save.fresh && save.fresh[i]);
+    return h('div', { class: 'bbox' + (fr ? ' fresh' : '') + (L && L.best ? '' : ' none') },
+      h('b', { text: n }), h('small', { text: KILLER_SIZES[i] + ' names' }),
+      h('span', { class: 'bt', text: L && L.best ? fmt(L.best.t) : '–' }),
+      h('small', { text: L && L.best ? (fr ? '★ New best! · ' : '') + L.n + ' solved' : 'Not solved yet' }));
+  }))));
   main.append(resetBtn, h('div', { class: 'verline', text: 'Version ' + APP_VERSION + ' · view ' + innerWidth + 'x' + innerHeight + ' · screen ' + screen.width + 'x' + screen.height + ' · vv ' + Math.round((window.visualViewport || {}).height || 0) + ' · ch ' + document.documentElement.clientHeight + ' · sab ' + (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:0;left:0;height:env(safe-area-inset-bottom);width:1px'; document.body.appendChild(d); const v = d.offsetHeight; d.remove(); return v; })() + ' · ' + (navigator.standalone ? 'app' : 'browser') }));
   setScreen(top, main);
 }
@@ -5155,6 +5179,8 @@ function win(extra) {
   save.solved[id] = (save.solved[id] || 0) + 1;
   save.streak[id] = (save.streak[id] || 0) + 1;
   if (!save.best[id] || cur.t < save.best[id]) save.best[id] = cur.t;
+  { const L = save.lvl[cur.diff] || (save.lvl[cur.diff] = { n: 0, best: null }); L.n++;
+    if (!L.best || cur.t < L.best.t) { L.best = { t: cur.t, hints: cur.hints || 0, wrong: cur.wrong || 0, unexp: cur.unexp || 0, ts: Date.now() }; save.fresh[cur.diff] = true; cur.nb = true; } }
   const base = BASEP(cur.diff), earned = base;
   const fills = (cur.actions || []).filter(a => a.k === 'PENCILALL').length;
   const hp = Math.round(base * 0.5) * (cur.hints || 0), fp = Math.round(base * 0.35) * fills;
@@ -5165,6 +5191,7 @@ function win(extra) {
     h('div', { class: 'modal' },
       h('h2', { text: 'Puzzle solved!' }),
       extra && extra.note ? h('p', { text: extra.note }) : null,
+      cur.nb ? h('p', { class: 'newbest', text: '★ New best time for ' + DIFFS[cur.diff] + '!' }) : null,
       h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') + (cur.unexp ? ' · ' + cur.unexp + ' unexplained cross' + (cur.unexp > 1 ? 'es' : '') : '') + (cur.wrong ? ' · ' + cur.wrong + ' wrong guess' + (cur.wrong > 1 ? 'es' : '') : '') }),
       h('button', { class: 'btn big', text: 'Next puzzle · ' + DIFFS[cur.diff], onclick: () => { ov.remove(); startPuzzle(m); } }),
       cur.diff < DIFFS.length - 1 ? h('button', { class: 'btn big', text: 'Level up · ' + DIFFS[cur.diff + 1], onclick: () => { ov.remove(); save.diff[m.id] = cur.diff + 1; persist(); startPuzzle(m); } }) : null,
