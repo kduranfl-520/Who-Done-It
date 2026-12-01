@@ -4358,7 +4358,7 @@ function makeStory(G) {
   MODULES.push({
     id: 'killer', name: "Who Done It", badge: 'WHO',
     desc: 'Cross out every name that breaks a clue',
-    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. Crossing off a name that no clue on screen rules out adds 10 seconds, and you get a warning after 10 of those. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
+    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. A single slip is free: crossing off a name that no clue on screen rules out only costs 10 seconds when you do it again straight after. Un-cross it within 5 seconds and the time comes back. After 10 charged crosses you get a warning. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
     create(seed, level, ctx, diff) {
       R = rngFrom(seed);
       const size = KILLER_SIZES[diff];
@@ -4385,7 +4385,7 @@ function makeStory(G) {
       }
       const penalize = why => { if (replaying) return; if ((cur.unexp || 0) < 10) { msg.textContent = why; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why); return; } cur.wrong = (cur.wrong || 0) + 1; cur.t += 120; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); msg.textContent = why + ' +2:00 added to your time.'; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why + ' Two minutes have been added to your time.'); };
       function finish() { over = true; stamp.className = 'kstamp on'; render(); msg.textContent = 'The killer is ' + G.names[G.ki] + '.'; ctx.win({ note: story.outro }); }
-      let unexpNote = '';
+      let unexpNote = ''; let prevUnexp = false; const unexpInfo = new Map();
       function popBox(title, text) {
         document.querySelectorAll('.kwarn').forEach(e => e.remove());
         const ov = h('div', { class: 'kwarn' }, h('div', { class: 'kwbox' }, h('div', { class: 'kwt', text: title }), h('p', { text }), h('button', { class: 'btn', text: 'OK', onclick: () => ov.remove() })));
@@ -4405,12 +4405,27 @@ function makeStory(G) {
       function tap(i) {
         if (over) return;
         const adding = !crossed.has(i);
-        if (adding && !replaying) {
-          const vis = showAll ? G.clues.map((_, ci) => ci) : clueState().act;
-          if (!vis.some(ci => !G.clues[ci].test(G.names[i]))) {
-            cur.unexp = (cur.unexp || 0) + 1; cur.t += 10; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t);
-            unexpNote = 'No clue on screen rules that name out. +0:10 added to your time.';
-            if (cur.unexp % 10 === 0) warnUnexp(cur.unexp); else toast('No clue on screen rules that name out: +0:10');
+        if (!replaying) {
+          if (adding) {
+            const vis = showAll ? G.clues.map((_, ci) => ci) : clueState().act;
+            if (!vis.some(ci => !G.clues[ci].test(G.names[i]))) {
+              if (prevUnexp) {
+                cur.unexp = (cur.unexp || 0) + 1; cur.t += 10; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t);
+                unexpInfo.set(i, { at: Date.now(), charged: true });
+                unexpNote = 'No clue on screen rules that name out. +0:10 added to your time.';
+                if (cur.unexp % 10 === 0) warnUnexp(cur.unexp); else toast('No clue on screen rules that name out: +0:10');
+              } else {
+                prevUnexp = true; unexpInfo.set(i, { at: Date.now(), charged: false });
+                toast('No clue on screen rules that name out. Undo it if that was a slip.');
+              }
+            } else prevUnexp = false;
+          } else {
+            const u = unexpInfo.get(i);
+            if (u && Date.now() - u.at <= 5000) {
+              if (u.charged) { cur.t = Math.max(0, cur.t - 10); cur.unexp = Math.max(0, (cur.unexp || 0) - 1); if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); } else prevUnexp = false;
+              toast('Slip forgiven' + (u.charged ? ': 10 seconds given back' : ''));
+            }
+            unexpInfo.delete(i);
           }
         }
         adding ? crossed.add(i) : crossed.delete(i);
@@ -4708,7 +4723,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '33 · Dec 1';
+const APP_VERSION = '34 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
