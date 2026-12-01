@@ -4358,7 +4358,7 @@ function makeStory(G) {
   MODULES.push({
     id: 'killer', name: "Who Done It", badge: 'WHO',
     desc: 'Cross out every name that breaks a clue',
-    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. A single slip is free: crossing off a name that no clue on screen rules out only costs 10 seconds when you do it again straight after. Un-cross it within 5 seconds and the time comes back. After 10 charged crosses you get a warning. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
+    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. A single slip is free: crossing off a name that no clue on screen rules out only costs 10 seconds when you do it again straight after. After 10 charged crosses you get a warning. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
     create(seed, level, ctx, diff) {
       R = rngFrom(seed);
       const size = KILLER_SIZES[diff];
@@ -4418,13 +4418,6 @@ function makeStory(G) {
                 toast('No clue on screen rules that name out. Undo it if that was a slip.');
               }
             } else prevUnexp = false;
-          } else {
-            const u = unexpInfo.get(i);
-            if (u && Date.now() - u.at <= 5000) {
-              if (u.charged) { cur.t = Math.max(0, cur.t - 10); cur.unexp = Math.max(0, (cur.unexp || 0) - 1); if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); } else prevUnexp = false;
-              toast('Slip forgiven' + (u.charged ? ': 10 seconds given back' : ''));
-            }
-            unexpInfo.delete(i);
           }
         }
         adding ? crossed.add(i) : crossed.delete(i);
@@ -4722,7 +4715,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '35 · Dec 1';
+const APP_VERSION = '36 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
