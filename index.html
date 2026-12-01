@@ -663,6 +663,10 @@ html,body{min-height:100%;height:100%}
 #app.play{max-width:560px;margin-left:auto;margin-right:auto}
 #app.play{padding-bottom:0!important}
 #app.play .actions:last-child{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+.kwarn{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
+.kwbox{max-width:320px;background:#f6efdc;color:#2b2112;border:2px solid #7a6238;border-radius:10px;padding:18px 18px 16px;box-shadow:0 12px 30px rgba(0,0,0,.5);text-align:center;font-family:"Courier New",monospace}
+.kwt{font:700 17px/1.2 Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:#8b2a1c;margin-bottom:8px}
+.kwbox p{margin:0 0 14px;font-size:14px;line-height:1.45}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4344,7 +4348,7 @@ function makeStory(G) {
   MODULES.push({
     id: 'killer', name: "Who Done It", badge: 'WHO',
     desc: 'Cross out every name that breaks a clue',
-    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. Every Check and every wrong final answer adds 2 minutes to your time, so use them sparingly.',
+    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. Every Check and every wrong final answer adds 2 minutes to your time. Crossing off a name that no clue on screen rules out adds 10 seconds, and you get a warning after 10 of those.',
     create(seed, level, ctx, diff) {
       R = rngFrom(seed);
       const size = KILLER_SIZES[diff];
@@ -4371,15 +4375,32 @@ function makeStory(G) {
       }
       const penalize = why => { if (replaying) return; cur.wrong = (cur.wrong || 0) + 1; cur.t += 120; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); msg.textContent = why + ' +2:00 added to your time.'; };
       function finish() { over = true; stamp.className = 'kstamp on'; render(); msg.textContent = 'The killer is ' + G.names[G.ki] + '.'; ctx.win({ note: story.outro }); }
+      let unexpNote = '';
+      function warnUnexp(n) {
+        const ov = h('div', { class: 'kwarn' }, h('div', { class: 'kwbox' },
+          h('div', { class: 'kwt', text: 'Careful, detective' }),
+          h('p', { text: n + ' names have been crossed off without a clue on screen to back them up. Guessing costs you 10 seconds each time. Read the clues, then cross off the names that break them.' }),
+          h('button', { class: 'btn', text: 'Back to the case', onclick: () => ov.remove() })));
+        document.body.appendChild(ov);
+      }
       function tap(i) {
         if (over) return;
-        crossed.has(i) ? crossed.delete(i) : crossed.add(i);
+        const adding = !crossed.has(i);
+        if (adding && !replaying) {
+          const vis = showAll ? G.clues.map((_, ci) => ci) : clueState().act;
+          if (!vis.some(ci => !G.clues[ci].test(G.names[i]))) {
+            cur.unexp = (cur.unexp || 0) + 1; cur.t += 10; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t);
+            unexpNote = 'No clue on screen rules that name out. +0:10 added to your time.';
+            if (cur.unexp % 10 === 0) warnUnexp(cur.unexp);
+          }
+        }
+        adding ? crossed.add(i) : crossed.delete(i);
         render();
         if (left() === 1) {
           const idx = G.names.findIndex((_, j) => !crossed.has(j));
           if (idx === G.ki) { finish(); return; }
           penalize('Not quite. Re-check your clues.');
-        } else msg.textContent = left() + ' names left.';
+        } else { msg.textContent = (unexpNote ? unexpNote + ' ' : '') + left() + ' names left.'; unexpNote = ''; }
       }
       render();
       return {
@@ -4668,7 +4689,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '27 · Dec 1';
+const APP_VERSION = '28 · Dec 1';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4678,7 +4699,7 @@ function toggleLive() {
   if (cur) { save.liveBy[cur.m.id] = !save.liveBy[cur.m.id]; persist(); }
   if (cur && !cur.won && cur.puzzle) {
     const c = cur, pad = document.querySelector('.pad'), sc = document.querySelector('.pwrap');
-    startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, wrong: c.wrong, replay: c.actions.slice(), pad: pad ? pad.value : '', scroll: sc ? sc.scrollTop : 0 });
+    startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, wrong: c.wrong, unexp: c.unexp, replay: c.actions.slice(), pad: pad ? pad.value : '', scroll: sc ? sc.scrollTop : 0 });
   }
 }
 function isDark() { return save.dark == null ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) : !!save.dark; }
@@ -4721,7 +4742,7 @@ function saveCase() {
     c = { id: cur.caseId, m: cur.m.id, n, seed: cur.seed, diff: cur.diff, theme: cur.theme };
     save.cases.push(c);
   }
-  c.t = cur.t; c.hints = cur.hints; c.ts = Date.now(); c.scroll = pw0 ? pw0.scrollTop : 0; c.wrong = cur.wrong || 0;
+  c.t = cur.t; c.hints = cur.hints; c.ts = Date.now(); c.scroll = pw0 ? pw0.scrollTop : 0; c.wrong = cur.wrong || 0; c.unexp = cur.unexp || 0;
   if (cur.won) { c.status = 'done'; delete c.actions; delete c.pad; }
   else { c.status = 'pending'; c.actions = cur.actions; c.pad = pad; }
   // keep storage bounded: newest 25 finished and newest 12 pending per puzzle
@@ -4732,7 +4753,7 @@ function saveCase() {
 }
 function resumeCase(c) {
   const m = MODULES.find(x => x.id === c.m); if (!m) return;
-  startPuzzle(m, { seed: c.seed, diff: c.diff, theme: c.theme, t: c.t, hints: c.hints, wrong: c.wrong, replay: c.actions || [], pad: c.pad || '', caseId: c.id, scroll: c.scroll || 0 });
+  startPuzzle(m, { seed: c.seed, diff: c.diff, theme: c.theme, t: c.t, hints: c.hints, wrong: c.wrong, unexp: c.unexp, replay: c.actions || [], pad: c.pad || '', caseId: c.id, scroll: c.scroll || 0 });
 }
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
@@ -4831,7 +4852,7 @@ function showMenu(m) {
       h('button', { class: 'cmain', disabled: c.status === 'done', onclick: () => resumeCase(c) },
         h('span', { class: 'cstat', text: c.status === 'done' ? '✓' : '●' }),
         h('span', { class: 'cinfo' }, h('b', { text: 'Puzzle ' + c.n + ' · ' + DIFFS[c.diff] }),
-          h('small', { text: (c.status === 'done' ? 'Solved in ' + fmt(c.t) + (c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : ' · no hints') + (c.wrong ? ' · ' + c.wrong + ' wrong guess' + (c.wrong > 1 ? 'es' : '') : '') : 'In progress · ' + fmt(c.t) + ' played · tap to continue') + ' · ' + ago(c.ts) })),
+          h('small', { text: (c.status === 'done' ? 'Solved in ' + fmt(c.t) + (c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : ' · no hints') + (c.unexp ? ' · ' + c.unexp + ' unexplained cross' + (c.unexp > 1 ? 'es' : '') : '') + (c.wrong ? ' · ' + c.wrong + ' wrong guess' + (c.wrong > 1 ? 'es' : '') : '') : 'In progress · ' + fmt(c.t) + ' played · tap to continue') + ' · ' + ago(c.ts) })),
         c.status === 'done' ? null : h('span', { class: 'cgo', text: '›' })),
       h('button', { class: 'cdel', title: 'Remove', text: '×', onclick: () => { save.cases = save.cases.filter(x => x.id !== c.id); persist(); showMenu(m); } })));
     main.append(h('div', { class: 'panel' }, h('h3', { text: 'Your puzzles' }), h('div', { class: 'clist' }, rows)));
@@ -4881,13 +4902,13 @@ function undo() {
   if (!cur || cur.won || !cur.actions.length) return;
   const c = cur, acts = c.actions.slice(0, -1);
   const pad = document.querySelector('.pad'), sc = document.querySelector('.pwrap');
-  startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, wrong: c.wrong, replay: acts, pad: pad ? pad.value : '', scroll: sc ? sc.scrollTop : 0 });
+  startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, wrong: c.wrong, unexp: c.unexp, replay: acts, pad: pad ? pad.value : '', scroll: sc ? sc.scrollTop : 0 });
 }
 function clearAll() {
   if (!cur || cur.won || !cur.actions.length) return;
   if (!window.confirm('Clear everything and start this puzzle over? Points already spent stay spent.')) return;
   const c = cur;
-  startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, wrong: c.wrong, replay: [], pad: '', scroll: 0 });
+  startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, wrong: c.wrong, unexp: c.unexp, replay: [], pad: '', scroll: 0 });
 }
 function startPuzzle(m, opts) {
   opts = opts || {};
@@ -4906,7 +4927,7 @@ function startPuzzle(m, opts) {
   if (QMODS.includes(m.id) && !REAL.includes(theme)) theme = 'plain';
   if (m.id === 'killer') theme = 'plain';   // no fandom themes in this app
   const themeName = m.id === 'namesong' ? songTheme(seed).label : theme === 'plain' || NOTHEME.includes(m.id) ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
-  cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, wrong: opts.wrong || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
+  cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, wrong: opts.wrong || 0, unexp: opts.unexp || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
   const timerEl = h('span', { class: 'timer', text: '0:00' });
   const rewEl = h('span', { class: 'rewbadge', title: 'Points you will earn for solving this puzzle' });
   const top = h('header', { class: 'top' },
@@ -5136,7 +5157,7 @@ function win(extra) {
     h('div', { class: 'modal' },
       h('h2', { text: 'Puzzle solved!' }),
       extra && extra.note ? h('p', { text: extra.note }) : null,
-      h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') + (cur.wrong ? ' · ' + cur.wrong + ' wrong guess' + (cur.wrong > 1 ? 'es' : '') : '') }),
+      h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') + (cur.unexp ? ' · ' + cur.unexp + ' unexplained cross' + (cur.unexp > 1 ? 'es' : '') : '') + (cur.wrong ? ' · ' + cur.wrong + ' wrong guess' + (cur.wrong > 1 ? 'es' : '') : '') }),
       h('button', { class: 'btn big', text: 'Next puzzle · ' + DIFFS[cur.diff], onclick: () => { ov.remove(); startPuzzle(m); } }),
       cur.diff < DIFFS.length - 1 ? h('button', { class: 'btn big', text: 'Level up · ' + DIFFS[cur.diff + 1], onclick: () => { ov.remove(); save.diff[m.id] = cur.diff + 1; persist(); startPuzzle(m); } }) : null,
       h('button', { class: 'btn alt', text: 'Review the board', onclick: () => ov.remove() }),
