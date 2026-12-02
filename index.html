@@ -4296,8 +4296,12 @@ function buildCands(K){
   const sum=s=>s.split("").reduce((a,c)=>a+c.charCodeAt(0)-96,0);
   const pick2=a=>shuffleK(a).slice(0,2);
   const FACTS=[["How many legs does a spider have?",8],["How many sides does a triangle have?",3],["How many legs does a chair usually have?",4],["How many fingers are on one hand?",5],["How many points does a star have?",5],["How many sides does a hexagon have?",6],["How many strings does a guitar have?",6],["How many days are in a week?",7],["How many colors are in a rainbow?",7],["How many arms does an octopus have?",8],["How many sides does a stop sign have?",8],["How many planets orbit our sun?",8],["How many lives does a cat have, as the saying goes?",9],["How many players are on a baseball team's field?",9],["How many wheels does a tricycle have?",3],["How many wheels does a car have, not counting the spare?",4]];
-  const WV=["banana","summer","education","cookie","rhythm","queue","pizza","guitar","beautiful","tree","orange","school","mystery","window"];
-  pick2(WV.filter(w=>vowels(w)<vc)).forEach(w=>rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has more vowels than that.`,`${vowels(w)}, so the name has more than ${vowels(w)} vowel${vowels(w)===1?"":"s"}.`,s=>vowels(s)>vowels(w)));
+  const WV="banana,summer,education,cookie,queue,pizza,guitar,beautiful,tree,orange,school,window,garden,pencil,rocket,castle,planet,forest,monkey,butter,silver,candle,dragon,flower,hammer,jacket,kitten,ladder,mirror,pepper,rabbit,turtle,violin,wallet,anchor,basket,button,cactus,dinner,engine,finger,helmet,island,jungle,kettle,lemon,magnet,needle,ocean,parrot,ribbon,saddle,tunnel,umbrella,velvet,whistle,pirate,museum,detective,evidence,suspect,witness,alibi,motive,clue,library,elephant,adventure,chocolate,computer,umbrella,airplane,mountain,sandwich,strawberry,butterfly,telephone".split(",");
+  {const pr=[];WV.forEach(w=>{const vw=vowels(w);if(vw===vc)pr.push([w,"eq"]);else if(vw<vc)pr.push([w,"more"]);else pr.push([w,"fewer"]);});
+   shuffleK(pr).slice(0,3).forEach(([w,r])=>{const vw=vowels(w);
+    if(r==="eq")rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has exactly that many vowels.`,`${vw} vowel${vw===1?"":"s"}.`,s=>vowels(s)===vw);
+    else if(r==="more")rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has more vowels than that.`,`${vw}, so the name has more than ${vw} vowel${vw===1?"":"s"}.`,s=>vowels(s)>vw);
+    else rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has fewer vowels than that.`,`${vw}, so the name has fewer than ${vw} vowels.`,s=>vowels(s)<vw);});}
   const AB="abcdefghijklmnopqrstuvwxyz";
   {const i0=AB.indexOf(L0),i1=AB.indexOf(Ln);
    [2,3,4,5,6].forEach(d=>{if(i0-d>=0)rid("rstart",`Start at ${U(AB[i0-d])} in the alphabet and move ${d} places forward. The killer's name starts with the letter you land on.`,`${U(L0)}.`,s=>s[0]===L0);
@@ -4825,7 +4829,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '62 · Dec 1';
+const APP_VERSION = '63 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
