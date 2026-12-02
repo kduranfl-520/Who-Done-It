@@ -4362,10 +4362,9 @@ function makeStory(G) {
     desc: 'Cross out every name that breaks a clue',
     howList: [
       'Cross out every name that solves a clue.',
-      'Tap a name to cross it out, tap again to bring it back.',
-      'Tap a clue to mark it used.',
-      'Hint crosses out one innocent name.',
-      'Guessing costs time: +10 sec for each cross no clue on screen supports (from the 2nd in a row). After a warning, Check and wrong answers cost 2 min.'
+      'Using a hint crosses off one innocent name.',
+      'Guessing costs time: +10 seconds for each name with no on-screen clue support.',
+      'Last name left is the killer.'
     ],
     how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. A single slip is free: crossing off a name that no clue on screen rules out only costs 10 seconds when you do it again straight after. After 10 charged crosses you get a warning. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
     create(seed, level, ctx, diff) {
@@ -4725,7 +4724,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '39 · Dec 1';
+const APP_VERSION = '40 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
