@@ -4324,6 +4324,15 @@ function buildCands(K){
     const opts=[];if(d1===n)opts.push(["as many letters as the first digit of the total",`The first digit is ${d1}.`]);if(d2===n)opts.push(["as many letters as the last digit of the total",`The last digit is ${d2}.`]);if(d1+d2===n&&d2>0)opts.push(["as many letters as the two digits of the total added together",`${d1} + ${d2} = ${n}.`]);
     if(!opts.length)continue;const o=opts[rnd(opts.length)];g++;
     rid("rsd",`Add up the letters of the word ${U(w)} (A=1, B=2 ... Z=26). The killer's name has ${o[0]}.`,`${w3}. ${o[1]}`,s=>s.length===n);}}
+  pick2(FACTS.filter(f=>f[1]===n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has exactly that many letters.`,`${f[1]} letters.`,s=>s.length===f[1]));
+  pick2(FACTS.filter(f=>f[1]<n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has more letters than that.`,`${f[1]}, so the name has more than ${f[1]} letters.`,s=>s.length>f[1]));
+  pick2(FACTS.filter(f=>f[1]>n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has fewer letters than that.`,`${f[1]}, so the name has fewer than ${f[1]} letters.`,s=>s.length<f[1]));
+  pick2(WV.filter(w=>vowels(w)===vc)).forEach(w=>rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has exactly that many vowels.`,`${vc} vowel${vc===1?"":"s"}.`,s=>vowels(s)===vc));
+  const BK=["apple","banana","cat","dog","egg","fish","goat","house","igloo","jelly","kite","lemon","moon","nest","orange","pizza","queen","robot","sun","tiger","umbrella","violin","whale","zebra","yacht","ocean","lamp","hat","ant","owl"];
+  pick2(BK.filter(w=>w[0]===L0)).forEach(w=>rid("rq0",`Question: what is the first letter of the word ${U(w)}? The killer's name starts with that letter.`,`${U(L0)}.`,s=>s[0]===L0));
+  pick2(BK.filter(w=>w[w.length-1]===Ln)).forEach(w=>rid("rq20",`Question: what is the last letter of the word ${U(w)}? The killer's name ends with that letter.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln));
+  {const ar=[];for(let a=1;a<n;a++)ar.push(`${a} + ${n-a}`);for(let a=2;a<=9;a++)ar.push(`${n+a} - ${a}`);
+   pick2(ar).forEach(e=>rid("rar",`Question: what is ${e}? The killer's name has exactly that many letters.`,`${n} letters.`,s=>s.length===n));}
   const nwl=NW.map((w,i)=>[w,i]);
   {let g=0;for(let t=0;t<200&&g<2;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length+y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words and count the letters in each. The killer's name has as many letters as both added together.`,`${x[0].length} + ${y[0].length} = ${n} letters.`,s=>s.length===n);}}
    for(let t=0;t<200&&g<3;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length-y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words. The killer's name has as many letters as the first word has more than the second.`,`${x[0].length} − ${y[0].length} = ${n} letters.`,s=>s.length===n);}}}
@@ -4347,16 +4356,17 @@ function orderK(clues,names){
   }
   return best||clues.slice().sort((a,b)=>(b._k||0)-(a._k||0));
 }
+function prune(cl,names){let rem=names,out=[];for(const c of cl){const nx=rem.filter(n=>c.test(n));if(nx.length<rem.length){out.push(c);rem=nx;}}return out;}
 function generate(N){
   for(let tries=0;tries<100;tries++){
     const names=shuffleK(NAMES).slice(0,N),ki=rnd(N),K=names[ki];
     const cands=buildCands(K),limit={let:3,start:2,end:1,not:2,rid:9},used={};
     names.forEach((nm,i)=>{if(i!==ki)cands.push({key:"not",w:.1,text:`The killer isn't ${nm}.`,test:x=>x!==nm.toLowerCase(),_nm:nm});});
     cands.forEach(c=>{c._k=names.filter(n=>c.test(n)).length/N;});
-    const [RMIN,RMAX]=N===30?[1,2]:N===60?[2,3]:N===120?[3,4]:N===200?[3,5]:N===350?[4,6]:[5,7];
+    const [RMIN,RMAX]=N===30?[2,3]:N===60?[3,4]:N===120?[3,5]:N===200?[4,6]:N===350?[4,6]:[5,8];
     let rem=names.map(n=>n),clues=[];
     while(rem.length>1){
-      const lo=rem.length>10?Math.ceil(rem.length*.1):1,hi=rem.length>3?Math.ceil((rem.length-1)*.5):99;
+      const lo=rem.length>10?Math.ceil(rem.length*.2):1,hi=rem.length>3?Math.ceil((rem.length-1)*.55):99;
       let KM=.4;const score=a=>a.map(c=>({c,w:c.w,e:rem.filter(n=>!c.test(n)).length})).filter(x=>x.e>=1&&x.c._k>=KM);
       let all=[];for(const km of [.4,.3,.2,0]){KM=km;all=score(cands.filter(c=>(used[c.key]||0)<(limit[c.key]||1)&&!clues.includes(c)&&!(c.sub&&(clues.some(x=>x.sub===c.sub)||(used.rid||0)>=RMAX))));if(all.length)break;}
       if(!all.length)all=score(cands.filter(c=>!clues.includes(c)));
@@ -4368,9 +4378,9 @@ function generate(N){
       rem=rem.filter(n=>ch.test(n));
     }
     const nots=clues.filter(c=>c.key==="not").length,rids=clues.filter(c=>c.key==="rid").length;
-    const [mn,mx]=N===30?[6,11]:N===60?[8,13]:N===120?[9,14]:N===200?[10,15]:N===350?[11,16]:[12,18];
-    if(clues.length>=mn&&clues.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:orderK(clues,names)};
-    if(tries===99)return{names,ki,clues:orderK(clues,names)};
+    const [mn,mx]=N===30?[5,8]:N===60?[6,9]:N===120?[7,10]:N===200?[8,11]:N===350?[9,12]:[10,14];
+    if(clues.length>=mn&&clues.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:prune(orderK(clues,names),names)};
+    if(tries===99)return{names,ki,clues:prune(orderK(clues,names),names)};
   }
 }
 
@@ -4807,7 +4817,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '51 · Dec 1';
+const APP_VERSION = '52 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
