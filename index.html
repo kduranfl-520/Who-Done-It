@@ -4347,6 +4347,10 @@ function orderK(clues,names){
   }
   return best||clues.slice().sort((a,b)=>(b._k||0)-(a._k||0));
 }
+function minimal(cl,names,mn){const F=cl.map(c=>names.map(n=>c.test(n)?0:1)),cnt=names.map((_,j)=>F.reduce((a,f)=>a+f[j],0)),alive=cl.map(()=>true);let left=cl.length;
+  while(left>mn){let drop=-1;for(let i=0;i<cl.length;i++)if(alive[i]){let ex=0;for(let j=0;j<names.length;j++)if(F[i][j]&&cnt[j]===1)ex++;if(ex===0&&(drop<0||(cl[drop].key==="rid"&&cl[i].key!=="rid")))drop=i;}
+    if(drop<0)break;alive[drop]=false;left--;for(let j=0;j<names.length;j++)if(F[drop][j])cnt[j]--;}
+  return cl.filter((_,i)=>alive[i]);}
 function prune(cl,names){let rem=names,out=[];for(const c of cl){const nx=rem.filter(n=>c.test(n));if(nx.length<rem.length){out.push(c);rem=nx;}}return out;}
 function generate(N){
   for(let tries=0;tries<100;tries++){
@@ -4354,7 +4358,7 @@ function generate(N){
     const cands=buildCands(K),limit={let:3,start:2,end:1,not:2,rid:9},used={};
     names.forEach((nm,i)=>{if(i!==ki)cands.push({key:"not",w:.1,text:`The killer isn't ${nm}.`,test:x=>x!==nm.toLowerCase(),_nm:nm});});
     cands.forEach(c=>{c._k=names.filter(n=>c.test(n)).length/N;});
-    const [RMIN,RMAX]=N===30?[2,3]:N===60?[2,4]:N===120?[3,5]:N===200?[4,6]:N===350?[4,6]:[5,8];
+    const [RMIN,RMAX]=N===30?[2,3]:N===60?[2,4]:N===120?[3,5]:N===200?[3,6]:N===350?[3,6]:[4,8];
     let rem=names.map(n=>n),clues=[];
     while(rem.length>1){
       const lo=rem.length>10?Math.ceil(rem.length*.2):1,hi=rem.length>3?Math.ceil((rem.length-1)*.55):99;
@@ -4368,8 +4372,8 @@ function generate(N){
       clues.push(ch);used[ch.key]=(used[ch.key]||0)+1;
       rem=rem.filter(n=>ch.test(n));
     }
-    const fin=prune(orderK(clues,names),names),nots=fin.filter(c=>c.key==="not").length,rids=fin.filter(c=>c.key==="rid").length;
-    const [mn,mx]=N===30?[5,8]:N===60?[6,9]:N===120?[7,10]:N===200?[8,11]:N===350?[9,12]:[10,14];
+    const fin=prune(orderK(minimal(clues,names,N===30?4:N===60?5:N===120?5:N===200?6:N===350?6:7),names),names),nots=fin.filter(c=>c.key==="not").length,rids=fin.filter(c=>c.key==="rid").length;
+    const [mn,mx]=N===30?[4,8]:N===60?[5,9]:N===120?[5,10]:N===200?[6,11]:N===350?[6,12]:[7,14];
     if(fin.length>=mn&&fin.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:fin};
     if(tries===99)return{names,ki,clues:fin};
   }
@@ -4808,7 +4812,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '53 · Dec 1';
+const APP_VERSION = '54 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
