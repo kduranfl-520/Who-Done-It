@@ -679,6 +679,35 @@ html.dark .bchip{background:#3a3f48;color:#e8e2d0;border-color:#555c68}
 .newbest{font:700 16px/1.3 Georgia,serif;color:#b8860b;margin:4px 0}
 .howlist{margin:6px 0 0;padding-left:18px;font-family:"Courier New",Courier,monospace;font-size:13px;line-height:1.4}
 .howlist li{margin:0 0 5px}
+html{--fs:1}
+.fsz{display:inline-flex;align-items:center;height:34px;border:2px solid var(--brass);border-radius:17px;color:var(--brass);flex:none;overflow:hidden}
+.fsb{background:none;border:0;color:var(--brass);font:700 17px/1 Georgia,serif;width:26px;height:100%;padding:0}
+.fsb:disabled{opacity:.3}
+.fsa{font:700 15px Georgia,serif;padding:0 1px}
+#app.play .top h2{font-size:0;flex:1;min-width:0}
+#app.play .top h2 .tsub{display:none}
+.top.home .toprt{gap:8px}
+.panel p,.panel h3{font-size:calc(14px*var(--fs))}
+.panel p.small,.seg small{font-size:calc(12px*var(--fs))}
+.howlist,.howlist li{font-size:calc(13px*var(--fs))}
+.seg button{font-size:calc(15px*min(var(--fs),1.15))}
+.btn.big{font-size:calc(18px*var(--fs))}
+.stats div{font-size:calc(14px*var(--fs))}
+.tally{white-space:nowrap}
+.stats b{font-size:calc(20px*var(--fs))}
+.bchip b{font-size:calc(12px*var(--fs))}
+.bchip .bt{font-size:calc(13px*var(--fs))}
+.resetbtn{font-size:calc(13px*var(--fs))}
+.kclue{font-size:calc(17px*var(--fs))!important}
+.kclue .kn{font-size:calc(14px*var(--fs))!important}
+.knm{font-size:calc(15px*var(--fs))!important}
+.knames{grid-template-columns:repeat(auto-fill,minmax(calc(105px*var(--fs)),1fr))!important}
+.kmsg,.ksec{font-size:calc(13px*var(--fs))}
+.kstory p{font-size:calc(13.5px*var(--fs))}
+.ktitle{font-size:calc(16px*var(--fs))}
+.top.home .tally{display:none}
+.top.home .brand{min-width:0;flex:1}
+.brand h1{white-space:nowrap}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4724,7 +4753,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '41 · Dec 1';
+const APP_VERSION = '42 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -4746,6 +4775,24 @@ function toggleLive() {
 function isDark() { return save.dark == null ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) : !!save.dark; }
 function applyTheme() { document.documentElement.classList.toggle('dark', isDark()); document.querySelectorAll('.themebtn').forEach(b => b.textContent = isDark() ? '☾' : '☀'); const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#12161d'; }
 function toggleTheme() { save.dark = !isDark(); persist(); applyTheme(); }
+const FS_STEPS = [0.85, 1, 1.15, 1.3, 1.5];
+let fsI = 1;
+try { const v = parseInt(localStorage.getItem('who-done-it.fs'), 10); if (v >= 0 && v < FS_STEPS.length) fsI = v; } catch (e) {}
+function applyFs() {
+  document.documentElement.style.setProperty('--fs', String(FS_STEPS[fsI]));
+  document.querySelectorAll('.fsb.minus').forEach(b => { b.disabled = fsI === 0; });
+  document.querySelectorAll('.fsb.plus').forEach(b => { b.disabled = fsI === FS_STEPS.length - 1; });
+}
+function stepFs(d) { fsI = Math.max(0, Math.min(FS_STEPS.length - 1, fsI + d)); try { localStorage.setItem('who-done-it.fs', String(fsI)); } catch (e) {} applyFs(); }
+function fsBtns() {
+  const w = h('span', { class: 'fsz', title: 'Text size' },
+    h('button', { class: 'fsb minus', text: '\u2212', 'aria-label': 'Smaller text', onclick: () => stepFs(-1) }),
+    h('span', { class: 'fsa', text: 'A' }),
+    h('button', { class: 'fsb plus', text: '+', 'aria-label': 'Larger text', onclick: () => stepFs(1) }));
+  setTimeout(applyFs, 0);
+  return w;
+}
+applyFs();
 function themeBtn() { return h('button', { class: 'themebtn', title: 'Dark mode', text: isDark() ? '☾' : '☀', onclick: toggleTheme }); }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -4877,7 +4924,7 @@ function showMenu(m) {
   const d = save.diff[m.id] != null ? save.diff[m.id] : 1;
   const top = h('header', { class: 'top home' },
     h('div', { class: 'brand' }, h('h1', { text: "Who Done It" }), h('p', { text: 'Endless cases. Works offline.' })),
-    h('div', { class: 'toprt' }, h('div', { class: 'tally', text: (save.solved[m.id] || 0) + ' solved' }), themeBtn()));
+    h('div', { class: 'toprt' }, h('div', { class: 'tally', text: (save.solved[m.id] || 0) + ' solved' }), fsBtns(), themeBtn()));
   const seg = h('div', { class: 'seg' }, DIFFS.map((n, i) => h('button', { class: i === d ? 'on' : '', onclick: () => { save.diff[m.id] = i; persist(); showMenu(m); } }, n, h('small', { text: String(KILLER_SIZES[i]) }))));
   const main = h('main', {},
     h('div', { class: 'panel' }, h('h3', { text: 'How to play' }), m.howList ? h('ul', { class: 'howlist' }, m.howList.map(t => h('li', { text: t }))) : h('p', { text: m.how })),
@@ -4979,7 +5026,7 @@ function startPuzzle(m, opts) {
   const top = h('header', { class: 'top' },
     h('button', { class: 'back', text: '‹', onclick: () => leavePuzzle(showHome) }),
     h('h2', {}, m.name, themeName ? h('span', { class: 'tsub', text: 'Theme: ' + themeName }) : null), timerEl,
-    liveBtn(), themeBtn(),
+    liveBtn(), fsBtns(), themeBtn(),
     h('button', { class: 'rulesbtn', text: '?', title: 'Rules', onclick: () => showRules(m) }));
   const ctx = {
     win(extra) { win(extra); },
