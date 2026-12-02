@@ -713,12 +713,11 @@ html{--fs:1}
 .kans[hidden]{display:none}
 html.dark .kq{background:#2a2414;color:#e0c070;border-color:#e0c070}
 html.dark .kans{color:#e0c070}
-.kpopw{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(10,12,20,.45)}
-.kpop{max-width:300px;margin:0 20px;padding:14px 18px;border-radius:12px;background:#fff8e1;border:2px solid #8a6d2f;box-shadow:0 8px 28px rgba(0,0,0,.45);text-align:center;color:#3d2f0c;font-family:system-ui,sans-serif}
-.kpopt{font:700 12px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#8a6d2f;margin-bottom:8px}
-.kpopa{font:600 17px/1.35 "Courier New",ui-monospace,monospace}
-.kpopx{margin-top:10px;font:11px system-ui;color:#8a6d2f;opacity:.8}
-html.dark .kpop{background:#2a2414;color:#f0dfa8;border-color:#e0c070}
+.kpopw{position:fixed;inset:0;z-index:9999}
+.kpop{position:fixed;max-width:260px;padding:10px 16px 12px;border-radius:16px;background:#38363c;border:2px solid #6f7690;box-shadow:0 6px 22px rgba(0,0,0,.5);font-family:system-ui,-apple-system,sans-serif;animation:kpin .12s ease-out}
+.kpl{font-weight:700;font-size:17px;line-height:1.35;color:#e9ebf5}
+.kpg{color:#4fc15f}
+@keyframes kpin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4458,7 +4457,7 @@ function makeStory(G) {
       const crossed = new Set(), done = new Set(); let over = false;
       const msg = h('div', { class: 'kmsg', text: size + ' names. Cross out everyone who does not fit.' });
       let showAll = false;
-      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', onclick: ev => { ev.stopPropagation(); const old = document.querySelector('.kpopw'); if (old) old.remove(); const w = h('div', { class: 'kpopw', onclick: () => w.remove() }, h('div', { class: 'kpop' }, h('div', { class: 'kpopt', text: 'Answer' }), h('div', { class: 'kpopa', text: c.ans }), h('div', { class: 'kpopx', text: 'tap to close' }))); document.body.appendChild(w); } })] : [])));
+      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', onclick: ev => { ev.stopPropagation(); const old = document.querySelector('.kpopw'); if (old) old.remove(); const btn = ev.currentTarget; const parts = c.ans.split(/\.\s+|,\s+/).map(x => x.replace(/\.$/, '')).filter(Boolean); const pop = h('div', { class: 'kpop' }, parts.map((x, k) => h('div', { class: k === parts.length - 1 ? 'kpl kpg' : 'kpl', text: x }))); const w = h('div', { class: 'kpopw', onclick: () => w.remove() }, pop); document.body.appendChild(w); const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight; let x = r.right - pw, y = r.bottom + 8; if (x < 8) x = 8; if (x + pw > innerWidth - 8) x = innerWidth - 8 - pw; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8); pop.style.left = x + 'px'; pop.style.top = y + 'px'; } })] : [])));
       const solvedClue = i => G.names.every((n, j) => G.clues[i].test(n) || crossed.has(j));
       const clueState = () => { const st = G.clues.map((_, i) => done.has(i) || solvedClue(i)); const act = []; for (let i = 0; i < st.length && act.length < 2; i++) if (!st[i]) act.push(i); return { st, act }; };
       const progress = h('span', { class: 'kprog' });
@@ -4808,7 +4807,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '50 · Dec 1';
+const APP_VERSION = '51 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
