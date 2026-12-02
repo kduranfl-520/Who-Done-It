@@ -718,6 +718,8 @@ html.dark .kans{color:#e0c070}
 .kpl{font-weight:700;font-size:17px;line-height:1.35;color:#e9ebf5}
 .kpg{color:#4fc15f}
 @keyframes kpin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.brst{display:block;margin:6px auto 0;padding:2px 6px;background:none;border:0;font:11px system-ui;color:#8a7a5a;text-decoration:underline;opacity:.8;cursor:pointer}
+html.dark .brst{color:#a8a08a}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4812,7 +4814,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '55 · Dec 1';
+const APP_VERSION = '56 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -5012,7 +5014,7 @@ function showMenu(m) {
     const L = (save.lvl || {})[i], fr = !!(save.fresh && save.fresh[i]);
     return h('div', { class: 'bchip' + (fr ? ' fresh' : '') + (L && L.best ? '' : ' none') },
       h('b', { text: n }), h('span', { class: 'bt', text: L && L.best ? fmt(L.best.t) : '–' }));
-  }))));
+  })), h('button', { class: 'brst', text: 'Reset best times', onclick: () => { if (confirm('Clear all best times?')) { save.lvl = {}; save.fresh = {}; delete save.best.killer; persist(); showMenu(m); } } })));
   main.append(resetBtn, h('div', { class: 'verline', text: 'Version ' + APP_VERSION + ' · view ' + innerWidth + 'x' + innerHeight + ' · screen ' + screen.width + 'x' + screen.height + ' · vv ' + Math.round((window.visualViewport || {}).height || 0) + ' · ch ' + document.documentElement.clientHeight + ' · sab ' + (() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:0;left:0;height:env(safe-area-inset-bottom);width:1px'; document.body.appendChild(d); const v = d.offsetHeight; d.remove(); return v; })() + ' · ' + (navigator.standalone ? 'app' : 'browser') }));
   setScreen(top, main);
 }
