@@ -4338,16 +4338,23 @@ function buildCands(K){
   return out;
 }
 function orderK(clues,names){
-  const N=names.length;
-  const lim=[.65,.42,.27];
+  const N=names.length,lim=[.65,.42,.27],P=clues.map(c=>names.map(n=>c.test(n))),isR=clues.map(c=>c.key==="rid");
   let best=null,bs=-1;
-  for(let t=0;t<600;t++){
-    const o=shuffleK(clues);let rem=names,ok=true,sc=1;
-    for(let i=0;i<o.length;i++){const nx=rem.filter(n=>o[i].test(n));
-      if(i<3&&nx.length<lim[i]*N){ok=false;break;}
-      if(rem.length>4&&nx.length>0)sc=Math.min(sc,nx.length/rem.length);
-      rem=nx;}
-    if(ok&&sc>bs){bs=sc;best=o;if(sc>=.5)break;}
+  for(let t=0;t<400;t++){
+    let pool=shuffleK(clues.map((_,i)=>i)),rem=names.map((_,j)=>j),o=[],lastK=null,run=0,sc=1;
+    for(;;){
+      const opts=[];
+      for(const i of pool){let nx=0;for(const j of rem)if(P[i][j])nx++;const rm=rem.length-nx;if(rm<2)continue;
+        if(o.length<3&&nx<lim[o.length]*N)continue;if(rem.length>4&&nx<.45*rem.length)continue;
+        const k=isR[i];if(k===lastK&&((!k&&run>=3)||(k&&run>=2)))continue;opts.push(i);}
+      if(!opts.length)break;
+      let pick=opts;if(lastK===false&&run>=2){const rs=opts.filter(i=>isR[i]);if(rs.length)pick=rs;}
+      const c=pick[rnd(pick.length)],nr=rem.filter(j=>P[c][j]);
+      if(rem.length>4)sc=Math.min(sc,nr.length/rem.length);
+      const k=isR[c];if(k===lastK)run++;else{run=1;lastK=k;}
+      o.push(c);rem=nr;pool=pool.filter(x=>x!==c);
+    }
+    if(rem.length===1&&sc>bs){bs=sc;best=o.map(i=>clues[i]);if(sc>=.5)break;}
   }
   return best||clues.slice().sort((a,b)=>(b._k||0)-(a._k||0));
 }
@@ -4362,7 +4369,7 @@ function generate(N){
     const cands=buildCands(K),limit={let:3,start:2,end:1,not:2,rid:9},used={};
     names.forEach((nm,i)=>{if(i!==ki)cands.push({key:"not",w:.1,text:`The killer isn't ${nm}.`,test:x=>x!==nm.toLowerCase(),_nm:nm});});
     cands.forEach(c=>{c._k=names.filter(n=>c.test(n)).length/N;});
-    const [RMIN,RMAX]=N===30?[2,3]:N===60?[2,4]:N===120?[3,5]:N===200?[3,6]:N===350?[3,6]:[4,8];
+    const [RMIN,RMAX]=N===30?[2,3]:N===60?[3,5]:N===120?[3,6]:N===200?[4,7]:N===350?[4,7]:[5,8];
     let rem=names.map(n=>n),clues=[];
     while(rem.length>1){
       const lo=rem.length>10?Math.ceil(rem.length*.2):1,hi=rem.length>3?Math.ceil((rem.length-1)*.55):99;
@@ -4379,7 +4386,8 @@ function generate(N){
     const fin=prune(orderK(clues,names),names),nots=fin.filter(c=>c.key==="not").length,rids=fin.filter(c=>c.key==="rid").length;
     const [mn,mx]=N===30?[6,11]:N===60?[8,13]:N===120?[9,14]:N===200?[10,15]:N===350?[11,16]:[12,18];
     let gm=1,rr=names;for(const c of fin){const nx=rr.filter(n=>c.test(n));if(rr.length>4)gm=Math.min(gm,nx.length/rr.length);rr=nx;}
-    if(gm>=.45&&fin.length>=mn&&fin.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:fin};
+    let runOk=true,rn=0,rk=null,dOk=true,r2=names;for(const c of fin){const k=c.key==="rid";if(k===rk)rn++;else{rn=1;rk=k;}if((!k&&rn>3)||(k&&rn>2))runOk=false;const nx2=r2.filter(n=>c.test(n));if(r2.length-nx2.length<2)dOk=false;r2=nx2;}
+    if(runOk&&dOk&&gm>=.45&&fin.length>=mn&&fin.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:fin};
     if(tries===99)return{names,ki,clues:fin};
   }
 }
@@ -4817,7 +4825,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '60 · Dec 1';
+const APP_VERSION = '61 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
