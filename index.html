@@ -4442,7 +4442,7 @@ function makeStory(G) {
       const crossed = new Set(), done = new Set(); let over = false;
       const msg = h('div', { class: 'kmsg', text: size + ' names. Cross out everyone who does not fit.' });
       let showAll = false;
-      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', title: 'Show answer', onclick: ev => { ev.stopPropagation(); const a = ev.currentTarget.parentNode.querySelector('.kans'); a.hidden = !a.hidden; } }), h('div', { class: 'kans', hidden: true, text: 'Answer: ' + c.ans })] : [])));
+      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', onclick: ev => { ev.stopPropagation(); const a = ev.currentTarget.parentNode.querySelector('.kans'); a.hidden = !a.hidden; } }), h('div', { class: 'kans', hidden: true, text: 'Answer: ' + c.ans })] : [])));
       const solvedClue = i => G.names.every((n, j) => G.clues[i].test(n) || crossed.has(j));
       const clueState = () => { const st = G.clues.map((_, i) => done.has(i) || solvedClue(i)); const act = []; for (let i = 0; i < st.length && act.length < 2; i++) if (!st[i]) act.push(i); return { st, act }; };
       const progress = h('span', { class: 'kprog' });
@@ -4792,7 +4792,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '43 · Dec 1';
+const APP_VERSION = '44 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
