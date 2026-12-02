@@ -4467,7 +4467,8 @@ function makeStory(G) {
     desc: 'Cross out every name that breaks a clue',
     howList: [
       'Cross out every name that solves a clue.',
-      'Using a hint crosses off one innocent name.',
+      'A hint crosses off one innocent name. Three per game.',
+      'Each Check costs +10 seconds.',
       'Guessing costs time: +10 seconds for each name with no on-screen clue support.',
       'Last name left is the killer.'
     ],
@@ -4552,7 +4553,7 @@ function makeStory(G) {
           if (left() === 1) finish();
           return true;
         },
-        check() { if (over) return; penalize(crossed.has(G.ki) ? 'The killer is crossed out. Re-check your clues.' : 'The killer is still on your list. Keep going.'); },
+        check() { if (over) return; if (!replaying) { cur.t += 10; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); saveSoon(); } penalize((crossed.has(G.ki) ? 'The killer is crossed out. Re-check your clues.' : 'The killer is still on your list. Keep going.') + ' (+10 seconds for checking)'); },
         scrolls: true,
         noUndo: true,
         noPad: true,
@@ -4829,7 +4830,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '63 · Dec 1';
+const APP_VERSION = '64 · Dec 2';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -5116,8 +5117,9 @@ function startPuzzle(m, opts) {
   catch (e) { console.error(e); p = m.create(seed + 1, 0, ctx, diff); }
   cur.puzzle = p;
   const baseP = [10, 20, 35, 55, 80][cur.diff] || 10, hintCost = Math.round(baseP * 0.5), fillCost = Math.round(baseP * 0.35);
-  const hintLbl = () => 'Hint' + (cur.hints ? ' (' + cur.hints + ')' : '') + '';
-  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); rec({ h: 1 }); } } });
+  const KMAXH = 3;
+  const hintLbl = () => cur.m.id === 'killer' ? 'Hint (' + Math.max(0, KMAXH - cur.hints) + ')' : 'Hint' + (cur.hints ? ' (' + cur.hints + ')' : '') + '';
+  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: hintLbl(), onclick: () => { if (cur.won || (cur.m.id === 'killer' && cur.hints >= KMAXH)) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); hintBtn.disabled = cur.m.id === 'killer' && cur.hints >= KMAXH; rec({ h: 1 }); } } });
   const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
   const newBtn = h('button', { class: 'btn alt', text: 'New puzzle', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
   const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
@@ -5232,7 +5234,7 @@ function startPuzzle(m, opts) {
     replaying = false;
     cur.actions = opts.replay.slice();
     if (undoBtn) undoBtn.disabled = !cur.actions.length;
-    if (cur.hints) hintBtn && (hintBtn.textContent = hintLbl());
+    if (cur.hints || cur.m.id === 'killer') hintBtn && (hintBtn.textContent = hintLbl(), hintBtn.disabled = cur.m.id === 'killer' && cur.hints >= KMAXH);
     pwrap.scrollTop = opts.scroll || 0;
     timerEl.textContent = fmt(cur.t);
   }
