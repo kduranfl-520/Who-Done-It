@@ -4338,7 +4338,7 @@ function buildCands(K){
 }
 function orderK(clues,names){
   const N=names.length;
-  const lim=N>=60?[.4,.18,.07]:[.35,.12,.04];
+  const lim=[.65,.42,.27];
   let best=null,bs=-1;
   for(let t=0;t<600;t++){
     const o=shuffleK(clues);let rem=names,ok=true,sc=1;
@@ -4346,7 +4346,7 @@ function orderK(clues,names){
       if(i<3&&nx.length<lim[i]*N){ok=false;break;}
       if(rem.length>4&&nx.length>0)sc=Math.min(sc,nx.length/rem.length);
       rem=nx;}
-    if(ok&&sc>bs){bs=sc;best=o;if(sc>=.4)break;}
+    if(ok&&sc>bs){bs=sc;best=o;if(sc>=.5)break;}
   }
   return best||clues.slice().sort((a,b)=>(b._k||0)-(a._k||0));
 }
@@ -4376,9 +4376,9 @@ function generate(N){
       rem=rem.filter(n=>ch.test(n));
     }
     const fin=prune(orderK(clues,names),names),nots=fin.filter(c=>c.key==="not").length,rids=fin.filter(c=>c.key==="rid").length;
-    const [mn,mx]=N===30?[5,9]:N===60?[6,10]:N===120?[7,11]:N===200?[8,12]:N===350?[9,13]:[10,14];
+    const [mn,mx]=N===30?[6,11]:N===60?[8,13]:N===120?[9,14]:N===200?[10,15]:N===350?[11,16]:[12,18];
     let gm=1,rr=names;for(const c of fin){const nx=rr.filter(n=>c.test(n));if(rr.length>4)gm=Math.min(gm,nx.length/rr.length);rr=nx;}
-    if(gm>=.3&&fin.length>=mn&&fin.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:fin};
+    if(gm>=.45&&fin.length>=mn&&fin.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:fin};
     if(tries===99)return{names,ki,clues:fin};
   }
 }
@@ -4816,7 +4816,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '58 · Dec 1';
+const APP_VERSION = '59 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
