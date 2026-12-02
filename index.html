@@ -4315,6 +4315,11 @@ function buildCands(K){
     rid("rsw",`Add up the letters of the word ${U(w)} (A=1, B=2 ... Z=26). The killer's name ${has?"contains":"does not contain"} the letter with that number.`,`${wsp(w)}, which is the letter ${U(L)}. The name ${has?"has":"does not have"} ${U(L)}.`,s=>s.includes(L)===has);}
    for(let t=0,g2=0;t<600&&g2<2;t++){const w=SW[rnd(SW.length)],sm=sv(w);if(sm<1||sm>26||AB[sm-1]!==L0)continue;g2++;
     rid("rsw",`Add up the letters of the word ${U(w)} (A=1, B=2 ... Z=26). The killer's name starts with the letter with that number.`,`${wsp(w)}, which is the letter ${U(L0)}.`,s=>s[0]===L0);}}
+  {const ALLW=SW.concat(WB.filter(w=>w.length<=5)).concat(["rain","snow","wind","moon","star","lake","fire","rose","bird","fish"]);
+   let g=0;for(let t=0;t<600&&g<3;t++){const w=ALLW[rnd(ALLW.length)],sm=sv(w);if(sm<10||sm>99)continue;const d1=Math.floor(sm/10),d2=sm%10,w3=wsp(w);
+    const opts=[];if(d1===n)opts.push(["as many letters as the first digit of the total",`The first digit is ${d1}.`]);if(d2===n)opts.push(["as many letters as the last digit of the total",`The last digit is ${d2}.`]);if(d1+d2===n&&d2>0)opts.push(["as many letters as the two digits of the total added together",`${d1} + ${d2} = ${n}.`]);
+    if(!opts.length)continue;const o=opts[rnd(opts.length)];g++;
+    rid("rsd",`Add up the letters of the word ${U(w)} (A=1, B=2 ... Z=26). The killer's name has ${o[0]}.`,`${w3}. ${o[1]}`,s=>s.length===n);}}
   const ex=[];
   for(let t=0;t<600&&ex.length<6;t++){const a=2+rnd(8),b2=2+rnd(8),c=1+rnd(9),d=2+rnd(4);
     const forms=[[`(${a} × ${b2}) − ${c}`,a*b2-c],[`${a*d} ÷ ${d} + ${c}`,a+c],[`${a} × ${d} − ${b2}`,a*d-b2],[`(${a} + ${b2}) × ${d} ÷ ${d} − ${c}`,a+b2-c],[`${a*a} ÷ ${a} + ${b2} − ${c}`,a+b2-c],[`√${d*d} × ${a} − ${c}`,d*a-c]];
@@ -4803,7 +4808,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '47 · Dec 1';
+const APP_VERSION = '48 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
