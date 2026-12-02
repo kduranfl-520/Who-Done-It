@@ -4552,7 +4552,7 @@ function makeStory(G) {
           if (left() === 1) finish();
           return true;
         },
-        check() { if (over) return; if (!replaying) { cur.t += 10; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); saveSoon(); } penalize((crossed.has(G.ki) ? 'The killer is crossed out. Re-check your clues.' : 'The killer is still on your list. Keep going.') + ' (+10 seconds for checking)'); },
+        check() { if (over) return; if (!replaying) { cur.t += 10; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); saveSoon(); } { const tx = (crossed.has(G.ki) ? 'The killer is crossed out. Re-check your clues.' : 'The killer is still on your list. Keep going.') + ' (+10 seconds for checking)'; msg.textContent = tx; if (!replaying) popBox('Check result', tx); } },
         scrolls: true,
         noUndo: true,
         noPad: true,
@@ -4829,7 +4829,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '67 · Dec 2';
+const APP_VERSION = '68 · Dec 2';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
