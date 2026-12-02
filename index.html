@@ -4724,7 +4724,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '40 · Dec 1';
+const APP_VERSION = '41 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -5116,7 +5116,7 @@ function startPuzzle(m, opts) {
   if (opts.scroll) { const rs = () => { pwrap.scrollTop = opts.scroll; }; rs(); setTimeout(rs, 150); setTimeout(rs, 500); }
   { let _st; pwrap.addEventListener('scroll', () => { clearTimeout(_st); _st = setTimeout(() => saveCase(), 700); }); }
   if (!save.seen) save.seen = {};
-  if (!save.seen[m.id]) { save.seen[m.id] = 1; persist(); showRules(m); }
+  /* no automatic how-to-play pop-up: the ? button in the corner opens it */
   tick = setInterval(() => { if (cur && !cur.won) { cur.t++; timerEl.textContent = fmt(cur.t); if (cur.t % 10 === 0) saveCase(); } }, 1000);
 }
 function fitSetup(paper, box, wrap, side) {
