@@ -721,8 +721,7 @@ html.dark .kans{color:#e0c070}
 .bpanel{position:relative}
 .brst{position:absolute;top:10px;right:12px;margin:0;padding:2px 4px;background:none;border:0;font:11px system-ui;color:#8a7a5a;text-decoration:underline;opacity:.8;cursor:pointer}
 html.dark .brst{color:#a8a08a}
-.kleft{flex:none;text-align:center;margin-top:8px;font:700 13px/1 Georgia,serif;letter-spacing:.04em;color:#3a2a12;padding:6px 0 2px}
-html.dark .kleft{color:#e8e2d0}
+.kmsg{position:sticky;bottom:0;z-index:3;background:#f6efdc;margin:0!important;padding:7px 4px 8px;box-shadow:0 -5px 5px -4px #0005}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4484,7 +4483,6 @@ function makeStory(G) {
         allBtn.textContent = showAll ? 'Just two' : 'All clues';
         nameEls.forEach((e, i) => e.className = 'knm' + (crossed.has(i) ? ' out' + (live() ? (i === G.ki ? ' bad' : ' ok') : '') : '') + (over && i === G.ki ? ' killer' : ''));
         count.textContent = left() + ' of ' + G.names.length + ' left';
-        cur.leftText = left() + (left() === 1 ? ' name left' : ' names left'); { const le = document.querySelector('.kleft'); if (le) le.textContent = cur.leftText; }
       }
       const penalize = why => { if (replaying) return; if ((cur.unexp || 0) < 10) { msg.textContent = why; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why); return; } cur.wrong = (cur.wrong || 0) + 1; cur.t += 120; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); msg.textContent = why + ' +2:00 added to your time.'; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why + ' Two minutes have been added to your time.'); };
       function finish() { over = true; stamp.className = 'kstamp on'; render(); msg.textContent = 'The killer is ' + G.names[G.ki] + '.'; ctx.win({ note: story.outro }); }
@@ -5151,8 +5149,7 @@ function startPuzzle(m, opts) {
   const pwrap = h('div', { class: 'pwrap' + (p.scrolls ? ' scrolls' : '') }, paper);
   const hasPad = !p.noPad;
   const fitbox = h('div', { class: 'fitbox' }, pwrap, side || !hasPad ? null : mkPad());
-  const leftBar = m.id === 'killer' ? h('div', { class: 'kleft', text: cur.leftText || '' }) : null;
-  const main = h('main', {}, fitbox, leftBar, actions);
+  const main = h('main', {}, fitbox, actions);
   let kp = null;
   let lastPad = null;
   const allowed = new Set(); (p.keys ? p.keys.rows : []).forEach(r => r.forEach(k => allowed.add(typeof k === 'string' ? k : k.key)));
