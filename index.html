@@ -4361,7 +4361,7 @@ function makeStory(G) {
     id: 'killer', name: "Who Done It", badge: 'WHO',
     desc: 'Cross out every name that breaks a clue',
     howList: [
-      'Cross out every name that breaks a clue. The last name left is the killer.',
+      'Cross out every name that solves a clue.',
       'Tap a name to cross it out, tap again to bring it back.',
       'Tap a clue to mark it used.',
       'Hint crosses out one innocent name.',
@@ -4725,7 +4725,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '38 · Dec 1';
+const APP_VERSION = '39 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
