@@ -622,7 +622,7 @@ html[data-cat] .paper,.paper{border:0;border-radius:2px;background:#f6efdc url("
 .kstick{position:sticky!important;top:0!important;background:#f6efdc!important;padding-top:12px!important;box-shadow:0 5px 5px -4px #0005}
 .kstick::before{content:"";position:absolute;top:5px;left:12px;z-index:4;width:30px;height:3px;border-radius:2px;background:linear-gradient(#d3d8df,#8a919b);box-shadow:0 2px 2px #0007,0 0 0 .5px #0003;transform:rotate(-5deg);pointer-events:none}
 .ksec{font-family:"Courier New",ui-monospace,monospace!important;font-style:normal!important;font-weight:700;font-size:13px!important;letter-spacing:.5px}
-.kclue span:last-child{font-family:"Courier New",ui-monospace,monospace;font-size:14px;line-height:1.3;color:#1f2a4a}
+.kclue span:nth-child(2){font-family:"Courier New",ui-monospace,monospace;font-size:14px;line-height:1.3;color:#1f2a4a}
 .knm{font-family:"Courier New",ui-monospace,monospace!important;font-weight:700;font-size:14px!important}
 
 /* paperclips: inner wires go behind the sheet (cut at its edge), outer wire lies on top */
@@ -708,6 +708,11 @@ html{--fs:1}
 .top.home .tally{display:none}
 .top.home .brand{min-width:0;flex:1}
 .brand h1{white-space:nowrap}
+.kq{float:right;margin:0 0 0 8px;width:22px;height:22px;border-radius:50%;border:1.5px solid #8a6d2f;background:#fff8e1;color:#8a6d2f;font:700 13px/1 system-ui;padding:0;cursor:pointer}
+.kans{clear:both;margin:4px 0 0 28px;padding:4px 8px;border-left:3px solid #8a6d2f;background:rgba(138,109,47,.12);font:italic 600 13px system-ui;color:#5a4516}
+.kans[hidden]{display:none}
+html.dark .kq{background:#2a2414;color:#e0c070;border-color:#e0c070}
+html.dark .kans{color:#e0c070}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4278,6 +4283,39 @@ function buildCands(K){
   [1,2,3].forEach(p=>{ if(p<n)add("pos",.9,`The ${["","second","third","fourth"][p]} letter of the killer's name is ${U(k[p])}.`,s=>s[p]===k[p]); });
   add("same",.8,L0===Ln?"The killer's name begins and ends with the same letter.":"The killer's name begins and ends with different letters.",s=>(s[0]===s[s.length-1])===(L0===Ln));
   for(let i=0;i<n-1;i++){const bi=k.slice(i,i+2);add("bi",.8,`The killer's name contains the letters ${U(bi)} side by side, in that order.`,s=>s.includes(bi));}
+  const rid=(sub,text,ans,test)=>{out.push({key:"rid",sub,w:1.6,text,ans,test:x=>test(x.toLowerCase())});};
+  const sum=s=>s.split("").reduce((a,c)=>a+c.charCodeAt(0)-96,0);
+  const pick2=a=>shuffleK(a).slice(0,2);
+  const FACTS=[["How many legs does a spider have?",8],["How many sides does a triangle have?",3],["How many legs does a chair usually have?",4],["How many fingers are on one hand?",5],["How many points does a star have?",5],["How many sides does a hexagon have?",6],["How many strings does a guitar have?",6],["How many days are in a week?",7],["How many colors are in a rainbow?",7],["How many arms does an octopus have?",8],["How many sides does a stop sign have?",8],["How many planets orbit our sun?",8],["How many lives does a cat have, as the saying goes?",9],["How many players are on a baseball team's field?",9],["How many wheels does a tricycle have?",3],["How many wheels does a car have, not counting the spare?",4]];
+  pick2(FACTS.filter(f=>f[1]===n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has exactly that many letters.`,`${f[1]} letters.`,s=>s.length===f[1]));
+  pick2(FACTS.filter(f=>f[1]<n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has more letters than that.`,`${f[1]}, so the name has more than ${f[1]} letters.`,s=>s.length>f[1]));
+  pick2(FACTS.filter(f=>f[1]>n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has fewer letters than that.`,`${f[1]}, so the name has fewer than ${f[1]} letters.`,s=>s.length<f[1]));
+  const WV=["banana","summer","education","cookie","rhythm","queue","pizza","guitar","beautiful","tree","orange","school","mystery","window"];
+  pick2(WV.filter(w=>vowels(w)===vc)).forEach(w=>rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has exactly that many vowels.`,`${vc} vowel${vc===1?"":"s"}.`,s=>vowels(s)===vc));
+  pick2(WV.filter(w=>vowels(w)<vc)).forEach(w=>rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has more vowels than that.`,`${vowels(w)}, so the name has more than ${vowels(w)} vowels.`,s=>vowels(s)>vowels(w)));
+  const AB="abcdefghijklmnopqrstuvwxyz";
+  if(L0!=="a")rid("rstart",`The killer's name starts with the letter that comes right after ${U(AB[AB.indexOf(L0)-1])} in the alphabet.`,`${U(L0)}.`,s=>s[0]===L0);
+  if(Ln!=="z")rid("rend",`The killer's name ends with the letter that comes right before ${U(AB[AB.indexOf(Ln)+1])} in the alphabet.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);
+  const SND={b:"an insect that makes honey",c:"the ocean",i:"what you see with",j:"a blue bird with a crest",p:"a small green vegetable in a pod",q:"a line of people waiting",r:"the word after 'you' in 'you ___ here'",t:"a hot drink with a bag",u:"the word 'you'",y:"the question 'what for?'",k:"the opposite of 'not okay'"};
+  if(SND[L0])rid("rstart",`The killer's name starts with the letter that sounds like ${SND[L0]}.`,`${U(L0)}.`,s=>s[0]===L0);
+  if(SND[Ln]&&n>2)rid("rend",`The killer's name ends with the letter that sounds like ${SND[Ln]}.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);
+  rid("rrev",`Read the killer's name backwards and it begins with the letter ${U(Ln)}.`,`The name ends with ${U(Ln)}.`,s=>s[s.length-1]===Ln);
+  if(n>3)rid("rrev",`Read the killer's name backwards and the second letter is ${U(k[n-2])}.`,`The second-to-last letter is ${U(k[n-2])}.`,s=>s[s.length-2]===k[n-2]);
+  const sm=sum(k);
+  rid("rsum",`Give each letter its place in the alphabet (A=1, B=2 ... Z=26) and add them up. The killer's total is ${sm%2?"an odd":"an even"} number.`,`The total is ${sm%2?"odd":"even"}.`,s=>sum(s)%2===sm%2);
+  const T1=Math.floor((sm-1)/10)*10,T2=Math.ceil((sm+1)/10)*10;
+  if(T1>0)rid("rsum",`Give each letter its place in the alphabet (A=1, B=2 ... Z=26) and add them up. The killer's total is more than ${T1}.`,`The total is more than ${T1}.`,s=>sum(s)>T1);
+  rid("rsum",`Give each letter its place in the alphabet (A=1, B=2 ... Z=26) and add them up. The killer's total is less than ${T2+1}.`,`The total is ${T2} or less.`,s=>sum(s)<=T2);
+  ["clue","alibi","motive","suspect","witness","detective","mystery"].forEach(w=>{
+    const yes=k<w;
+    rid("rq",`Question: in a dictionary, would the killer's name come before the word ${U(w)}?`,yes?`Yes, it comes before ${U(w)}.`:`No, it comes after ${U(w)}.`,s=>(s<w)===yes);
+  });
+  [["clue",4],["alibi",5],["motive",6],["suspect",7],["evidence",8]].forEach(([w,l])=>{
+    const yes=n>l;
+    rid("rq",`Question: does the killer's name have more letters than the word ${U(w)}?`,yes?`Yes, more than ${l} letters.`:`No, ${l} letters or fewer.`,s=>(s.length>l)===yes);
+  });
+  rid("rq",`Question: does the killer's name start in the first half of the alphabet (A to M)?`,L0<="m"?"Yes, A to M.":"No, N to Z.",s=>(s[0]<="m")===(L0<="m"));
+  rid("rq",`Question: does the killer's name end in the first half of the alphabet (A to M)?`,Ln<="m"?"Yes, A to M.":"No, N to Z.",s=>(s[s.length-1]<="m")===(Ln<="m"));
   return out;
 }
 function orderK(clues,names){
@@ -4297,14 +4335,15 @@ function orderK(clues,names){
 function generate(N){
   for(let tries=0;tries<100;tries++){
     const names=shuffleK(NAMES).slice(0,N),ki=rnd(N),K=names[ki];
-    const cands=buildCands(K),limit={let:3,start:2,end:1,not:2},used={};
+    const cands=buildCands(K),limit={let:3,start:2,end:1,not:2,rid:9},used={};
     names.forEach((nm,i)=>{if(i!==ki)cands.push({key:"not",w:.1,text:`The killer isn't ${nm}.`,test:x=>x!==nm.toLowerCase(),_nm:nm});});
     cands.forEach(c=>{c._k=names.filter(n=>c.test(n)).length/N;});
+    const [RMIN,RMAX]=N===30?[1,2]:N===60?[2,3]:N===120?[3,4]:N===200?[3,5]:N===350?[4,6]:[5,7];
     let rem=names.map(n=>n),clues=[];
     while(rem.length>1){
       const lo=rem.length>10?Math.ceil(rem.length*.1):1,hi=rem.length>3?Math.ceil((rem.length-1)*.5):99;
       let KM=.4;const score=a=>a.map(c=>({c,w:c.w,e:rem.filter(n=>!c.test(n)).length})).filter(x=>x.e>=1&&x.c._k>=KM);
-      let all=[];for(const km of [.4,.3,.2,0]){KM=km;all=score(cands.filter(c=>(used[c.key]||0)<(limit[c.key]||1)&&!clues.includes(c)));if(all.length)break;}
+      let all=[];for(const km of [.4,.3,.2,0]){KM=km;all=score(cands.filter(c=>(used[c.key]||0)<(limit[c.key]||1)&&!clues.includes(c)&&!(c.sub&&(clues.some(x=>x.sub===c.sub)||(used.rid||0)>=RMAX))));if(all.length)break;}
       if(!all.length)all=score(cands.filter(c=>!clues.includes(c)));
       let p=all.filter(x=>x.e>=lo&&x.e<=hi);
       if(!p.length)p=all.filter(x=>x.e<=hi);
@@ -4313,9 +4352,9 @@ function generate(N){
       clues.push(ch);used[ch.key]=(used[ch.key]||0)+1;
       rem=rem.filter(n=>ch.test(n));
     }
-    const nots=clues.filter(c=>c.key==="not").length;
+    const nots=clues.filter(c=>c.key==="not").length,rids=clues.filter(c=>c.key==="rid").length;
     const [mn,mx]=N===30?[6,11]:N===60?[8,13]:N===120?[9,14]:N===200?[10,15]:N===350?[11,16]:[12,18];
-    if(clues.length>=mn&&clues.length<=mx&&nots<=1)return{names,ki,clues:orderK(clues,names)};
+    if(clues.length>=mn&&clues.length<=mx&&nots<=1&&rids>=RMIN)return{names,ki,clues:orderK(clues,names)};
     if(tries===99)return{names,ki,clues:orderK(clues,names)};
   }
 }
@@ -4380,7 +4419,7 @@ function makeStory(G) {
   const v = pickK(NAMES.filter(n => !taken.has(n)));
   const fill = t => t.split('{v}').join(v).split('{k}').join(k);
   const srcs = shuffleK(st.src);
-  G.clues.forEach((c, i) => { c.text = srcs[i % srcs.length] + ' ' + c.text.charAt(0).toLowerCase() + c.text.slice(1); });
+  G.clues.forEach((c, i) => { if (c.key === 'rid') c.text = (/^Question/.test(c.text) ? '' : 'Riddle: ') + c.text; else c.text = srcs[i % srcs.length] + ' ' + c.text.charAt(0).toLowerCase() + c.text.slice(1); });
   return { no: String(100 + rnd(900)), title: st.title, intro: fill(st.intro), outro: fill(st.outro) };
 }
 
@@ -4403,7 +4442,7 @@ function makeStory(G) {
       const crossed = new Set(), done = new Set(); let over = false;
       const msg = h('div', { class: 'kmsg', text: size + ' names. Cross out everyone who does not fit.' });
       let showAll = false;
-      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text })));
+      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', title: 'Show answer', onclick: ev => { ev.stopPropagation(); const a = ev.currentTarget.parentNode.querySelector('.kans'); a.hidden = !a.hidden; } }), h('div', { class: 'kans', hidden: true, text: 'Answer: ' + c.ans })] : [])));
       const solvedClue = i => G.names.every((n, j) => G.clues[i].test(n) || crossed.has(j));
       const clueState = () => { const st = G.clues.map((_, i) => done.has(i) || solvedClue(i)); const act = []; for (let i = 0; i < st.length && act.length < 2; i++) if (!st[i]) act.push(i); return { st, act }; };
       const progress = h('span', { class: 'kprog' });
@@ -4753,7 +4792,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '42 · Dec 1';
+const APP_VERSION = '43 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
