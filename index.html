@@ -4294,8 +4294,7 @@ function buildCands(K){
    [2,3,4,5,6].forEach(d=>{if(i0-d>=0)rid("rstart",`Start at ${U(AB[i0-d])} in the alphabet and move ${d} places forward. The killer's name starts with the letter you land on.`,`${U(L0)}.`,s=>s[0]===L0);
      if(i1+d<26)rid("rend",`Start at ${U(AB[i1+d])} in the alphabet and move ${d} places back. The killer's name ends with the letter you land on.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);});
    const p0=i0+1,p1=i1+1;
-   for(let t=0,g=0;t<400&&g<2;t++){const a=2+rnd(5),c=rnd(7),d=a*(2+rnd(4))+c;if(d===p0){g++;rid("rstart",`Work out ${a} × ${(p0-c)/a} + ${c}. The killer's name starts with that numbered letter of the alphabet (A=1, B=2 ...).`,`${p0} is ${U(L0)}.`,s=>s[0]===L0);}}
-   for(let t=0,g=0;t<400&&g<2;t++){const a=2+rnd(5),c=rnd(7),q=2+rnd(4);if(a*q+c===p1){g++;rid("rend",`Work out ${a} × ${q} + ${c}. The killer's name ends with that numbered letter of the alphabet (A=1, B=2 ...).`,`${p1} is ${U(Ln)}.`,s=>s[s.length-1]===Ln);}}}
+   }
   const SND={b:"an insect that makes honey",c:"the ocean",i:"what you see with",j:"a blue bird with a crest",p:"a small green vegetable in a pod",q:"a line of people waiting",r:"a pirate's favorite letter",t:"a hot drink with a bag",u:"the word 'you'",y:"the question 'what for?'",k:"the opposite of 'not okay'"};
   if(SND[L0])rid("rstart",`The killer's name starts with the letter that sounds like ${SND[L0]}.`,`${U(L0)}.`,s=>s[0]===L0);
   if(SND[Ln]&&n>2)rid("rend",`The killer's name ends with the letter that sounds like ${SND[Ln]}.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);
@@ -4320,11 +4319,6 @@ function buildCands(K){
     const opts=[];if(d1===n)opts.push(["as many letters as the first digit of the total",`The first digit is ${d1}.`]);if(d2===n)opts.push(["as many letters as the last digit of the total",`The last digit is ${d2}.`]);if(d1+d2===n&&d2>0)opts.push(["as many letters as the two digits of the total added together",`${d1} + ${d2} = ${n}.`]);
     if(!opts.length)continue;const o=opts[rnd(opts.length)];g++;
     rid("rsd",`Add up the letters of the word ${U(w)} (A=1, B=2 ... Z=26). The killer's name has ${o[0]}.`,`${w3}. ${o[1]}`,s=>s.length===n);}}
-  const ex=[];
-  for(let t=0;t<600&&ex.length<6;t++){const a=2+rnd(8),b2=2+rnd(8),c=1+rnd(9),d=2+rnd(4);
-    const forms=[[`(${a} × ${b2}) − ${c}`,a*b2-c],[`${a*d} ÷ ${d} + ${c}`,a+c],[`${a} × ${d} − ${b2}`,a*d-b2],[`(${a} + ${b2}) × ${d} ÷ ${d} − ${c}`,a+b2-c],[`${a*a} ÷ ${a} + ${b2} − ${c}`,a+b2-c],[`√${d*d} × ${a} − ${c}`,d*a-c]];
-    const f=forms[rnd(forms.length)];if(f[1]===n&&!ex.includes(f[0]))ex.push(f[0]);}
-  pick2(ex).forEach(e=>rid("rar",`Question: what is ${e}? The killer's name has exactly that many letters.`,`${n} letters.`,s=>s.length===n));
   const nwl=NW.map((w,i)=>[w,i]);
   {let g=0;for(let t=0;t<200&&g<2;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length+y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words and count the letters in each. The killer's name has as many letters as both added together.`,`${x[0].length} + ${y[0].length} = ${n} letters.`,s=>s.length===n);}}
    for(let t=0;t<200&&g<3;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length-y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words. The killer's name has as many letters as the first word has more than the second.`,`${x[0].length} − ${y[0].length} = ${n} letters.`,s=>s.length===n);}}}
@@ -4808,7 +4802,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '48 · Dec 1';
+const APP_VERSION = '49 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
