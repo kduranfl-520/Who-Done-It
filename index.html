@@ -677,6 +677,8 @@ html.dark .bchip{background:#3a3f48;color:#e8e2d0;border-color:#555c68}
 .bchip.fresh b::before{content:"★ "}
 @keyframes bestpulse{50%{box-shadow:0 0 0 2px #e0b13f,0 0 24px rgba(224,177,63,1)}}
 .newbest{font:700 16px/1.3 Georgia,serif;color:#b8860b;margin:4px 0}
+.howlist{margin:6px 0 0;padding-left:18px;font-family:"Courier New",Courier,monospace;font-size:13px;line-height:1.4}
+.howlist li{margin:0 0 5px}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2197,7 +2199,7 @@ function codeRows(words, enc, diff) {
 }
 function codeModule(o) {
   MODULES.push({
-    id: o.id, name: o.name, badge: o.badge, desc: o.desc, how: o.how,
+    id: o.id, name: o.name, badge: o.badge, desc: o.desc, how: o.how, howList: o.howList,
     create(seed, level, ctx, diff) {
       const r = rngFrom(seed);
       const n = [4, 5, 6, 5, 5][diff], rg = [[3, 4], [4, 5], [5, 6], [3, 5], [3, 5]][diff];
@@ -4358,6 +4360,13 @@ function makeStory(G) {
   MODULES.push({
     id: 'killer', name: "Who Done It", badge: 'WHO',
     desc: 'Cross out every name that breaks a clue',
+    howList: [
+      'Cross out every name that breaks a clue. The last name left is the killer.',
+      'Tap a name to cross it out, tap again to bring it back.',
+      'Tap a clue to mark it used.',
+      'Hint crosses out one innocent name.',
+      'Guessing costs time: +10 sec for each cross no clue on screen supports (from the 2nd in a row). After a warning, Check and wrong answers cost 2 min.'
+    ],
     how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. A single slip is free: crossing off a name that no clue on screen rules out only costs 10 seconds when you do it again straight after. After 10 charged crosses you get a warning. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
     create(seed, level, ctx, diff) {
       R = rngFrom(seed);
@@ -4716,7 +4725,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '37 · Dec 1';
+const APP_VERSION = '38 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -4872,9 +4881,9 @@ function showMenu(m) {
     h('div', { class: 'toprt' }, h('div', { class: 'tally', text: (save.solved[m.id] || 0) + ' solved' }), themeBtn()));
   const seg = h('div', { class: 'seg' }, DIFFS.map((n, i) => h('button', { class: i === d ? 'on' : '', onclick: () => { save.diff[m.id] = i; persist(); showMenu(m); } }, n, h('small', { text: String(KILLER_SIZES[i]) }))));
   const main = h('main', {},
-    h('div', { class: 'panel' }, h('h3', { text: 'How to play' }), h('p', { text: m.how })),
+    h('div', { class: 'panel' }, h('h3', { text: 'How to play' }), m.howList ? h('ul', { class: 'howlist' }, m.howList.map(t => h('li', { text: t }))) : h('p', { text: m.how })),
     h('div', { class: 'panel' }, h('h3', { text: 'Difficulty' }), seg,
-      h('p', { class: 'small', text: 'The number under each level is how many names are in the lineup. Every puzzle is freshly generated.' })),
+      h('p', { class: 'small', text: 'Number = names in the lineup. Every puzzle is new.' })),
     h('div', { class: 'stats' }, h('div', {}, h('b', { text: String(save.solved[m.id] || 0) }), ' solved'),
       h('div', {}, h('b', { text: String(save.streak[m.id] || 0) }), ' in a row'),
       h('div', {}, h('b', { text: save.best[m.id] ? fmt(save.best[m.id]) : '–' }), ' best time')),
