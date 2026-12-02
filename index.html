@@ -4287,27 +4287,46 @@ function buildCands(K){
   const sum=s=>s.split("").reduce((a,c)=>a+c.charCodeAt(0)-96,0);
   const pick2=a=>shuffleK(a).slice(0,2);
   const FACTS=[["How many legs does a spider have?",8],["How many sides does a triangle have?",3],["How many legs does a chair usually have?",4],["How many fingers are on one hand?",5],["How many points does a star have?",5],["How many sides does a hexagon have?",6],["How many strings does a guitar have?",6],["How many days are in a week?",7],["How many colors are in a rainbow?",7],["How many arms does an octopus have?",8],["How many sides does a stop sign have?",8],["How many planets orbit our sun?",8],["How many lives does a cat have, as the saying goes?",9],["How many players are on a baseball team's field?",9],["How many wheels does a tricycle have?",3],["How many wheels does a car have, not counting the spare?",4]];
-  pick2(FACTS.filter(f=>f[1]===n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has exactly that many letters.`,`${f[1]} letters.`,s=>s.length===f[1]));
-  pick2(FACTS.filter(f=>f[1]<n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has more letters than that.`,`${f[1]}, so the name has more than ${f[1]} letters.`,s=>s.length>f[1]));
-  pick2(FACTS.filter(f=>f[1]>n)).forEach(f=>rid("rlen",`${f[0]} The killer's name has fewer letters than that.`,`${f[1]}, so the name has fewer than ${f[1]} letters.`,s=>s.length<f[1]));
   const WV=["banana","summer","education","cookie","rhythm","queue","pizza","guitar","beautiful","tree","orange","school","mystery","window"];
-  pick2(WV.filter(w=>vowels(w)===vc)).forEach(w=>rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has exactly that many vowels.`,`${vc} vowel${vc===1?"":"s"}.`,s=>vowels(s)===vc));
   pick2(WV.filter(w=>vowels(w)<vc)).forEach(w=>rid("rvow",`Count the vowels in the word ${U(w)}. The killer's name has more vowels than that.`,`${vowels(w)}, so the name has more than ${vowels(w)} vowel${vowels(w)===1?"":"s"}.`,s=>vowels(s)>vowels(w)));
   const AB="abcdefghijklmnopqrstuvwxyz";
-  if(L0!=="a")rid("rstart",`The killer's name starts with the letter that comes right after ${U(AB[AB.indexOf(L0)-1])} in the alphabet.`,`${U(L0)}.`,s=>s[0]===L0);
-  if(Ln!=="z")rid("rend",`The killer's name ends with the letter that comes right before ${U(AB[AB.indexOf(Ln)+1])} in the alphabet.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);
+  {const i0=AB.indexOf(L0),i1=AB.indexOf(Ln);
+   [2,3,4,5,6].forEach(d=>{if(i0-d>=0)rid("rstart",`Start at ${U(AB[i0-d])} in the alphabet and move ${d} places forward. The killer's name starts with the letter you land on.`,`${U(L0)}.`,s=>s[0]===L0);
+     if(i1+d<26)rid("rend",`Start at ${U(AB[i1+d])} in the alphabet and move ${d} places back. The killer's name ends with the letter you land on.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);});
+   const p0=i0+1,p1=i1+1;
+   for(let t=0,g=0;t<400&&g<2;t++){const a=2+rnd(5),c=rnd(7),d=a*(2+rnd(4))+c;if(d===p0){g++;rid("rstart",`Work out ${a} × ${(p0-c)/a} + ${c}. The killer's name starts with that numbered letter of the alphabet (A=1, B=2 ...).`,`${p0} is ${U(L0)}.`,s=>s[0]===L0);}}
+   for(let t=0,g=0;t<400&&g<2;t++){const a=2+rnd(5),c=rnd(7),q=2+rnd(4);if(a*q+c===p1){g++;rid("rend",`Work out ${a} × ${q} + ${c}. The killer's name ends with that numbered letter of the alphabet (A=1, B=2 ...).`,`${p1} is ${U(Ln)}.`,s=>s[s.length-1]===Ln);}}}
   const SND={b:"an insect that makes honey",c:"the ocean",i:"what you see with",j:"a blue bird with a crest",p:"a small green vegetable in a pod",q:"a line of people waiting",r:"a pirate's favorite letter",t:"a hot drink with a bag",u:"the word 'you'",y:"the question 'what for?'",k:"the opposite of 'not okay'"};
   if(SND[L0])rid("rstart",`The killer's name starts with the letter that sounds like ${SND[L0]}.`,`${U(L0)}.`,s=>s[0]===L0);
   if(SND[Ln]&&n>2)rid("rend",`The killer's name ends with the letter that sounds like ${SND[Ln]}.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);
   rid("rrev",`Read the killer's name backwards and it begins with the letter ${U(Ln)}.`,`The name ends with ${U(Ln)}.`,s=>s[s.length-1]===Ln);
   if(n>3)rid("rrev",`Read the killer's name backwards and the second letter is ${U(k[n-2])}.`,`The second-to-last letter is ${U(k[n-2])}.`,s=>s[s.length-2]===k[n-2]);
-  const BK=["apple","banana","cat","dog","egg","fish","goat","house","igloo","jelly","kite","lemon","moon","nest","orange","pizza","queen","robot","sun","tiger","umbrella","violin","whale","zebra","yacht","ocean","lamp","hat","ant","owl"];
-  pick2(BK.filter(w=>w[0]===L0)).forEach(w=>rid("rq",`Question: what is the first letter of the word ${U(w)}? The killer's name starts with that letter.`,`${U(L0)}.`,s=>s[0]===L0));
-  pick2(BK.filter(w=>w[w.length-1]===Ln)).forEach(w=>rid("rq2",`Question: what is the last letter of the word ${U(w)}? The killer's name ends with that letter.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln));
-  const ar=[];
-  for(let a=1;a<n;a++)ar.push([`${a} + ${n-a}`]);
-  for(let a=2;a<=9;a++){if(n%a===0&&n/a>1)ar.push([`${a} × ${n/a}`]);ar.push([`${n+a} - ${a}`]);}
-  pick2(ar).forEach(([e])=>rid("rar",`Question: what is ${e}? The killer's name has exactly that many letters.`,`${n} letters.`,s=>s.length===n));
+  const WB="apple,banana,tiger,garden,window,planet,castle,yellow,bridge,pencil,rocket,forest,monkey,butter,silver,candle,dragon,flower,hammer,jacket,kitten,ladder,mirror,orange,pepper,queen,rabbit,school,turtle,violin,wallet,zebra,anchor,basket,button,cactus,dinner,engine,finger,guitar,helmet,island,jungle,kettle,lemon,magnet,needle,ocean,parrot,quilt,ribbon,saddle,tunnel,umbrella,velvet,whistle,yogurt,pirate,museum,detective,mystery,suspect,witness,evidence,clue,alibi,motive".split(",");
+  const NW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+  const ORD=["","first","second","third","fourth","fifth"];
+  [1,2,3,4].forEach(p=>{const m=WB.filter(w=>w.length>p&&w[p]===L0);if(m.length)rid("rq",`Question: what is the ${ORD[p+1]} letter of the word ${U(m[rnd(m.length)])}? The killer's name starts with that letter.`,`${U(L0)}.`,s=>s[0]===L0);});
+  [1,2,3].forEach(p=>{const m=WB.filter(w=>w.length>p&&w[w.length-1-p]===Ln);if(m.length)rid("rq2",`Question: what is the ${ORD[p+1]} letter from the end of the word ${U(m[rnd(m.length)])}? The killer's name ends with that letter.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);});
+  {let g=0;for(let t=0;t<900&&g<2;t++){const w1=WB[rnd(WB.length)],w2=WB[rnd(WB.length)];if(w1===w2)continue;const sh=[...new Set(w1)].filter(c=>w2.includes(c));if(sh.length===1&&sh[0]===L0){g++;rid("rcom",`Question: only one letter appears in both ${U(w1)} and ${U(w2)}. The killer's name starts with that letter.`,`${U(L0)}.`,s=>s[0]===L0);}}
+   g=0;for(let t=0;t<900&&g<2;t++){const w1=WB[rnd(WB.length)],w2=WB[rnd(WB.length)];if(w1===w2)continue;const sh=[...new Set(w1)].filter(c=>w2.includes(c));if(sh.length===1&&sh[0]===Ln){g++;rid("rcom2",`Question: only one letter appears in both ${U(w1)} and ${U(w2)}. The killer's name ends with that letter.`,`${U(Ln)}.`,s=>s[s.length-1]===Ln);}}}
+  const SW="cat,dog,bad,fed,ace,bee,hen,fig,jam,key,log,owl,pig,rat,sun,tea,web,zoo,bag,dad,egg,gum,hat,ink,jar,kit,lip,map,net,oak,pen,rug,sea,toy,urn,van,wax,yak,add,age,air,arm,bed,box,bus,cup,ear,eye,fan,fox,hip,ice,joy,leg,mud,nap,pie,sky,spy,tin,war,zip".split(",");
+  const sv=w=>w.split("").reduce((a,c)=>a+c.charCodeAt(0)-96,0);
+  const wsp=w=>U(w)+" = "+w.split("").map(c=>c.charCodeAt(0)-96).join(" + ")+" = "+sv(w);
+  {let g=0;for(let t=0;t<300&&g<3;t++){const w=SW[rnd(SW.length)],sm=sv(w);if(sm<1||sm>26)continue;const L=AB[sm-1],has=k.includes(L);g++;
+    rid("rsw",`Add up the letters of the word ${U(w)} (A=1, B=2 ... Z=26). The killer's name ${has?"contains":"does not contain"} the letter with that number.`,`${wsp(w)}, which is the letter ${U(L)}. The name ${has?"has":"does not have"} ${U(L)}.`,s=>s.includes(L)===has);}
+   for(let t=0,g2=0;t<600&&g2<2;t++){const w=SW[rnd(SW.length)],sm=sv(w);if(sm<1||sm>26||AB[sm-1]!==L0)continue;g2++;
+    rid("rsw",`Add up the letters of the word ${U(w)} (A=1, B=2 ... Z=26). The killer's name starts with the letter with that number.`,`${wsp(w)}, which is the letter ${U(L0)}.`,s=>s[0]===L0);}}
+  const ex=[];
+  for(let t=0;t<600&&ex.length<6;t++){const a=2+rnd(8),b2=2+rnd(8),c=1+rnd(9),d=2+rnd(4);
+    const forms=[[`(${a} × ${b2}) − ${c}`,a*b2-c],[`${a*d} ÷ ${d} + ${c}`,a+c],[`${a} × ${d} − ${b2}`,a*d-b2],[`(${a} + ${b2}) × ${d} ÷ ${d} − ${c}`,a+b2-c],[`${a*a} ÷ ${a} + ${b2} − ${c}`,a+b2-c],[`√${d*d} × ${a} − ${c}`,d*a-c]];
+    const f=forms[rnd(forms.length)];if(f[1]===n&&!ex.includes(f[0]))ex.push(f[0]);}
+  pick2(ex).forEach(e=>rid("rar",`Question: what is ${e}? The killer's name has exactly that many letters.`,`${n} letters.`,s=>s.length===n));
+  const nwl=NW.map((w,i)=>[w,i]);
+  {let g=0;for(let t=0;t<200&&g<2;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length+y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words and count the letters in each. The killer's name has as many letters as both added together.`,`${x[0].length} + ${y[0].length} = ${n} letters.`,s=>s.length===n);}}
+   for(let t=0;t<200&&g<3;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length-y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words. The killer's name has as many letters as the first word has more than the second.`,`${x[0].length} − ${y[0].length} = ${n} letters.`,s=>s.length===n);}}}
+  const PH=[["legs on a spider",8],["sides on a hexagon",6],["days in a week",7],["points on a star",5],["strings on a guitar",6],["colors in a rainbow",7],["sides on a triangle",3],["wheels on a tricycle",3],["arms on an octopus",8],["players on a baseball field",9],["planets in our solar system",8],["legs on a table with four legs",4],["fingers on one hand",5],["letters in the word CLUE",4],["houses at Hogwarts",4],["continents on Earth",7],["Great Lakes",5],["hearts an octopus has",3]];
+  {let g=0;for(let t=0;t<300&&g<2;t++){const x=PH[rnd(PH.length)],y=PH[rnd(PH.length)];if(x===y)continue;
+    if(x[1]+y[1]===n){g++;rid("rlen2",`Take the number of ${x[0]} and add the number of ${y[0]}. The killer's name has exactly that many letters.`,`${x[1]} + ${y[1]} = ${n} letters.`,s=>s.length===n);}
+    else if(x[1]-y[1]===n){g++;rid("rlen2",`Take the number of ${x[0]} and subtract the number of ${y[0]}. The killer's name has exactly that many letters.`,`${x[1]} − ${y[1]} = ${n} letters.`,s=>s.length===n);}}}
   return out;
 }
 function orderK(clues,names){
@@ -4784,7 +4803,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '45 · Dec 1';
+const APP_VERSION = '47 · Dec 1';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
