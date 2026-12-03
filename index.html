@@ -4483,7 +4483,7 @@ function makeStory(G) {
       const solvedClue = i => G.names.every((n, j) => G.clues[i].test(n) || crossed.has(j));
       const clueState = () => { const st = G.clues.map((_, i) => done.has(i) || solvedClue(i)); const act = []; for (let i = 0; i < st.length && act.length < 2; i++) if (!st[i]) act.push(i); return { st, act }; };
       const progress = h('span', { class: 'kprog' });
-      const allBtn = h('button', { class: 'kall', text: 'All clues', onclick: () => { showAll = !showAll; render(); } });
+      const allBtn = { textContent: '' };
       const nameEls = G.names.map((n, i) => h('button', { class: 'knm', text: n, onclick: () => tap(i) }));
       const count = h('span', { class: 'kcount' });
       const left = () => G.names.length - crossed.size;
@@ -4543,7 +4543,7 @@ function makeStory(G) {
       }
       render();
       return {
-        node: h('div', {}, h('div', { class: 'kstory' }, h('div', { class: 'kno', text: 'CASE FILE Nº ' + story.no + ' · CONFIDENTIAL' }), h('div', { class: 'ktitle', text: story.title }), h('p', { text: story.intro }), stamp), h('div', { class: 'kstick' }, h('div', { class: 'ksec' }, h('span', { text: 'The clues' }), progress, allBtn), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count)), h('div', { class: 'knames' }, nameEls), msg),
+        node: h('div', {}, h('div', { class: 'kstory' }, h('div', { class: 'kno', text: 'CASE FILE Nº ' + story.no + ' · CONFIDENTIAL' }), h('div', { class: 'ktitle', text: story.title }), h('p', { text: story.intro }), stamp), h('div', { class: 'kstick' }, h('div', { class: 'ksec' }, h('span', { text: 'The clues' }), progress), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count)), h('div', { class: 'knames' }, nameEls), msg),
         hint() {
           if (over) return false;
           const inn = G.names.map((_, i) => i).filter(i => i !== G.ki && !crossed.has(i));
@@ -4829,7 +4829,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '68 · Dec 2';
+const APP_VERSION = '69 · Dec 2';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
