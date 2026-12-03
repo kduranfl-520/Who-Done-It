@@ -4850,7 +4850,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '70 · Dec 2';
+const APP_VERSION = '71 · Dec 2';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -5270,7 +5270,7 @@ function fitSetup(paper, box, wrap, side) {
     raf = 0;
     if (!paper.isConnected) return;
     const scr = $app().classList.contains('scribbling');
-    const reserve = side ? 0 : scr ? 62 : box.querySelector('.pad.small') ? 66 : (box.clientHeight < 450 ? 54 : Math.round(Math.min(150, box.clientHeight * 0.16)));   // room kept for the pad below
+    const reserve = side ? 0 : scr ? 62 : (cur && cur.m && cur.m.id === 'killer') ? 4 : box.querySelector('.pad.small') ? 66 : (box.clientHeight < 450 ? 54 : Math.round(Math.min(150, box.clientHeight * 0.16)));   // room kept for the pad below
     let ch = box.clientHeight - reserve; if (ch < 60) { if (!scr) return; ch = 80; }
     const minSc = scr ? 0.5 : 0.72;
     const maxSc = scr ? 1 : Math.max(1, Math.min(2, box.clientWidth / 300));   // big screens: grow the puzzle to use the room
