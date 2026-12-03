@@ -723,6 +723,7 @@ html.dark .kans{color:#e0c070}
 html.dark .brst{color:#a8a08a}
 #app{padding-bottom:min(env(safe-area-inset-bottom),12px)}
 #app.play .actions:last-child{padding-bottom:calc(18px + min(env(safe-area-inset-bottom),12px))}
+.kq{width:30px!important;height:30px!important;font-size:15px!important;margin-top:-4px!important}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"><div style="display:flex;height:100vh;align-items:center;justify-content:center;font:700 22px Georgia,serif;color:#e8d9b5;letter-spacing:.05em;background:#12161d">Who Done It&hellip;</div></div><script>
 function live() { try { return !!(cur && cur.m.id !== 'killer' && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4494,7 +4495,7 @@ function makeStory(G) {
       'Guessing costs time: +10 seconds for each name with no on-screen clue support.',
       'Last name left is the killer.'
     ],
-    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. A single slip is free: crossing off a name that no clue on screen rules out only costs 10 seconds when you do it again straight after. After 10 charged crosses you get a warning. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
+    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list. A single slip is free: crossing off a name that no clue on screen rules out only costs 10 seconds when you do it again straight after. After 10 charged crosses you get a warning. Once that warning has appeared, every Check and every wrong final answer also adds 2 minutes.',
     create(seed, level, ctx, diff) {
       R = rngFrom(seed);
       const size = KILLER_SIZES[diff];
@@ -4502,7 +4503,7 @@ function makeStory(G) {
       const crossed = new Set(), done = new Set(); let over = false;
       const msg = h('div', { class: 'kmsg', text: '' });
       let showAll = false;
-      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', onclick: ev => { ev.stopPropagation(); const old = document.querySelector('.kpopw'); if (old) old.remove(); const btn = ev.currentTarget; const parts = c.ans.split(/\.\s+|,\s+/).map(x => x.replace(/\.$/, '')).filter(Boolean); const pop = h('div', { class: 'kpop' }, parts.map((x, k) => h('div', { class: k === parts.length - 1 ? 'kpl kpg' : 'kpl', text: x }))); const w = h('div', { class: 'kpopw', onclick: () => w.remove() }, pop); document.body.appendChild(w); const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight; let x = r.right - pw, y = r.bottom + 8; if (x < 8) x = 8; if (x + pw > innerWidth - 8) x = innerWidth - 8 - pw; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8); pop.style.left = x + 'px'; pop.style.top = y + 'px'; } })] : [])));
+      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue' }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', onclick: ev => { ev.stopPropagation(); const old = document.querySelector('.kpopw'); if (old) old.remove(); const btn = ev.currentTarget; const parts = c.ans.split(/\.\s+|,\s+/).map(x => x.replace(/\.$/, '')).filter(Boolean); const pop = h('div', { class: 'kpop' }, parts.map((x, k) => h('div', { class: k === parts.length - 1 ? 'kpl kpg' : 'kpl', text: x }))); const w = h('div', { class: 'kpopw', onclick: () => w.remove() }, pop); document.body.appendChild(w); const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight; let x = r.right - pw, y = r.bottom + 8; if (x < 8) x = 8; if (x + pw > innerWidth - 8) x = innerWidth - 8 - pw; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8); pop.style.left = x + 'px'; pop.style.top = y + 'px'; } })] : [])));
       const solvedClue = i => G.names.every((n, j) => G.clues[i].test(n) || crossed.has(j));
       const clueState = () => { const st = G.clues.map((_, i) => done.has(i) || solvedClue(i)); const act = []; for (let i = 0; i < st.length && act.length < 2; i++) if (!st[i]) act.push(i); return { st, act }; };
       const progress = h('span', { class: 'kprog' });
@@ -4852,7 +4853,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '72 · Dec 2';
+const APP_VERSION = '73 · Dec 2';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
