@@ -724,6 +724,12 @@ html.dark .brst{color:#a8a08a}
 #app{padding-bottom:min(env(safe-area-inset-bottom),12px)}
 #app.play .actions:last-child{padding-bottom:calc(18px + min(env(safe-area-inset-bottom),12px))}
 .kq{width:30px!important;height:30px!important;font-size:15px!important;margin-top:-4px!important}
+.pausebtn{flex:none;min-width:42px;height:40px;border-radius:20px;border:2px solid var(--gold,#c9a85c);background:transparent;color:var(--gold,#c9a85c);font:700 14px/1 system-ui;letter-spacing:-2px;padding:0 10px;cursor:pointer}
+.pauseov{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(10,12,18,.25)}
+#app.paused{filter:blur(16px);pointer-events:none;-webkit-user-select:none;user-select:none}
+.pausebox{text-align:center;padding:24px 30px;color:#f4ead0;font-family:Georgia,serif;background:rgba(18,22,29,.82);border:2px solid #c9a85c;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.pauset{font-size:34px;font-weight:700;letter-spacing:.08em;margin-bottom:8px}
+.pausesub{font-size:14px;opacity:.75;margin-bottom:22px}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"><div style="display:flex;height:100vh;align-items:center;justify-content:center;font:700 22px Georgia,serif;color:#e8d9b5;letter-spacing:.05em;background:#12161d">Who Done It&hellip;</div></div><script>
 function live() { try { return !!(cur && cur.m.id !== 'killer' && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4853,7 +4859,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '74 · Dec 2';
+const APP_VERSION = '75 · Dec 3';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -4863,6 +4869,14 @@ save.fresh = {};   // the new-best highlight lasts until the app is opened again
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
+function pauseBtn() {
+  return h('button', { class: 'pausebtn', title: 'Pause', 'aria-label': 'Pause', text: '\u275a\u275a', onclick: () => {
+    if (!cur || cur.won || cur.paused || document.getElementById('pauseov')) return;
+    cur.paused = true; try { saveCase(); } catch (e) {} $app().classList.add('paused');
+    const ov = h('div', { class: 'pauseov', id: 'pauseov' }, h('div', { class: 'pausebox' }, h('div', { class: 'pauset', text: 'Paused' }), h('div', { class: 'pausesub', text: 'The clock is stopped. Resume to keep playing.' }), h('button', { class: 'btn big', text: 'Resume', onclick: () => { cur.paused = false; $app().classList.remove('paused'); ov.remove(); } })));
+    document.body.appendChild(ov);
+  } });
+}
 function liveBtn() { return h('button', { class: 'livebtn' + (live() ? ' on' : ''), title: 'Show right and wrong answers', text: '✓✗', onclick: toggleLive }); }
 function toggleLive() {
   if (!save.liveBy) save.liveBy = {};
@@ -5126,7 +5140,7 @@ function startPuzzle(m, opts) {
   const top = h('header', { class: 'top' },
     h('button', { class: 'back', text: '‹', onclick: () => leavePuzzle(showHome) }),
     h('h2', {}, m.name, themeName ? h('span', { class: 'tsub', text: 'Theme: ' + themeName }) : null), timerEl,
-    cur.m.id === 'killer' ? null : liveBtn(), fsBtns(), themeBtn(),
+    cur.m.id === 'killer' ? null : liveBtn(), pauseBtn(), fsBtns(), themeBtn(),
     h('button', { class: 'rulesbtn', text: '?', title: 'Rules', onclick: () => showRules(m) }));
   const ctx = {
     win(extra) { win(extra); },
@@ -5265,7 +5279,7 @@ function startPuzzle(m, opts) {
   { let _st; pwrap.addEventListener('scroll', () => { clearTimeout(_st); _st = setTimeout(() => saveCase(), 700); }); }
   if (!save.seen) save.seen = {};
   /* no automatic how-to-play pop-up: the ? button in the corner opens it */
-  tick = setInterval(() => { if (cur && !cur.won && !(cur.m.id === 'killer' && !cur.t && !cur.actions.length)) { cur.t++; timerEl.textContent = fmt(cur.t); if (cur.t % 10 === 0) saveCase(); } }, 1000);
+  tick = setInterval(() => { if (cur && !cur.won && !cur.paused && !(cur.m.id === 'killer' && !cur.t && !cur.actions.length)) { cur.t++; timerEl.textContent = fmt(cur.t); if (cur.t % 10 === 0) saveCase(); } }, 1000);
 }
 function fitSetup(paper, box, wrap, side) {
   let raf = 0;
