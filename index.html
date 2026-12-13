@@ -730,6 +730,8 @@ html.dark .brst{color:#a8a08a}
 .pausebox{text-align:center;padding:24px 30px;color:#f4ead0;font-family:Georgia,serif;background:rgba(18,22,29,.82);border:2px solid #c9a85c;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .pauset{font-size:34px;font-weight:700;letter-spacing:.08em;margin-bottom:8px}
 .pausesub{font-size:14px;opacity:.75;margin-bottom:22px}
+.knm{text-overflow:clip!important;padding-left:0!important;padding-right:0!important}
+#app.play{min-height:0;height:calc(100vh - var(--cut,0px));height:calc(100dvh - var(--cut,0px))}
 .kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}</style></head>
 <body><div id="app"><div style="display:flex;height:100vh;align-items:center;justify-content:center;font:700 22px Georgia,serif;color:#e8d9b5;letter-spacing:.05em;background:#12161d">Who Done It&hellip;</div></div><script>
 function live() { try { return !!(cur && cur.m.id !== 'killer' && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4496,7 +4498,7 @@ function makeStory(G) {
     desc: 'Cross out every name that breaks a clue',
     howList: [
       'Cross out every name that solves a clue.',
-      'A hint crosses off one innocent name. Three per game.',
+      'A hint solves the riddle on screen for +30 seconds, or crosses off one innocent name. Three per game.',
       'Each Check costs +10 seconds.',
       'Guessing costs time: +10 seconds for each name with no on-screen clue support.',
       'Last name left is the killer.'
@@ -4509,12 +4511,15 @@ function makeStory(G) {
       const crossed = new Set(), done = new Set(); let over = false;
       const msg = h('div', { class: 'kmsg', text: '' });
       let showAll = false;
-      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue' }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(c.ans ? [h('button', { class: 'kq', text: '?', onclick: ev => { ev.stopPropagation(); const old = document.querySelector('.kpopw'); if (old) old.remove(); const btn = ev.currentTarget; const parts = c.ans.split(/\.\s+|,\s+/).map(x => x.replace(/\.$/, '')).filter(Boolean); const pop = h('div', { class: 'kpop' }, parts.map((x, k) => h('div', { class: k === parts.length - 1 ? 'kpl kpg' : 'kpl', text: x }))); const w = h('div', { class: 'kpopw', onclick: () => w.remove() }, pop); document.body.appendChild(w); const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight; let x = r.right - pw, y = r.bottom + 8; if (x < 8) x = 8; if (x + pw > innerWidth - 8) x = innerWidth - 8 - pw; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8); pop.style.left = x + 'px'; pop.style.top = y + 'px'; } })] : [])));
+      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue' }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text }), ...(false ? [h('button', { class: 'kq', text: '?', onclick: ev => { ev.stopPropagation(); const old = document.querySelector('.kpopw'); if (old) old.remove(); const btn = ev.currentTarget; const parts = c.ans.split(/\.\s+|,\s+/).map(x => x.replace(/\.$/, '')).filter(Boolean); const pop = h('div', { class: 'kpop' }, parts.map((x, k) => h('div', { class: k === parts.length - 1 ? 'kpl kpg' : 'kpl', text: x }))); const w = h('div', { class: 'kpopw', onclick: () => w.remove() }, pop); document.body.appendChild(w); const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight; let x = r.right - pw, y = r.bottom + 8; if (x < 8) x = 8; if (x + pw > innerWidth - 8) x = innerWidth - 8 - pw; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8); pop.style.left = x + 'px'; pop.style.top = y + 'px'; } })] : [])));
       const solvedClue = i => G.names.every((n, j) => G.clues[i].test(n) || crossed.has(j));
       const clueState = () => { const st = G.clues.map((_, i) => done.has(i) || solvedClue(i)); const act = []; for (let i = 0; i < st.length && act.length < 2; i++) if (!st[i]) act.push(i); return { st, act }; };
       const progress = h('span', { class: 'kprog' });
       const allBtn = { textContent: '' };
       const nameEls = G.names.map((n, i) => h('button', { class: 'knm', text: n, onclick: () => tap(i) }));
+      const hintedR = new Set();
+      const fitNm = () => { nameEls.forEach(e => { e.style.removeProperty('font-size'); if (!e.clientWidth) return; let f = parseFloat(getComputedStyle(e).fontSize) || 14; while (e.scrollWidth > e.clientWidth + 0.5 && f > 7) { f -= 0.5; e.style.setProperty('font-size', f + 'px', 'important'); } }); };
+      if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitNm()); nameEls.forEach(e => ro.observe(e)); }
       const count = h('span', { class: 'kcount' });
       const left = () => G.names.length - crossed.size;
       function render() {
@@ -4525,6 +4530,7 @@ function makeStory(G) {
         allBtn.textContent = showAll ? 'Just two' : 'All clues';
         nameEls.forEach((e, i) => e.className = 'knm' + (crossed.has(i) ? ' out' + (live() ? (i === G.ki ? ' bad' : ' ok') : '') : '') + (over && i === G.ki ? ' killer' : ''));
         count.textContent = left() + ' of ' + G.names.length + ' left';
+        requestAnimationFrame(fitNm); setTimeout(fitNm, 120);
       }
       const penalize = why => { if (replaying) return; if ((cur.unexp || 0) < 10) { msg.textContent = why; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why); return; } cur.wrong = (cur.wrong || 0) + 1; cur.t += 120; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); msg.textContent = why + ' +2:00 added to your time.'; popBox(why.indexOf('still on your list') > -1 ? 'Check result' : 'Not quite', why + ' Two minutes have been added to your time.'); };
       function finish() { over = true; stamp.className = 'kstamp on'; render(); msg.textContent = 'The killer is ' + G.names[G.ki] + '.'; ctx.win({ note: story.outro }); }
@@ -4576,6 +4582,8 @@ function makeStory(G) {
         node: h('div', {}, h('div', { class: 'kstory' }, h('div', { class: 'kno', text: 'CASE FILE Nº ' + story.no + ' · CONFIDENTIAL' }), h('div', { class: 'ktitle', text: story.title }), h('p', { text: story.intro }), stamp), h('div', { class: 'kstick' }, h('div', { class: 'ksec' }, h('span', { text: 'The clues' }), progress), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count)), h('div', { class: 'knames' }, nameEls), msg),
         hint() {
           if (over) return false;
+          { const cs0 = clueState(); const ri = cs0.act.find(i => G.clues[i].ans && !hintedR.has(i));
+            if (ri != null) { hintedR.add(ri); if (!replaying) { cur.t += 30; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); saveSoon(); popBox('Riddle hint (+30 seconds)', 'Clue ' + (ri + 1) + ': ' + G.clues[ri].ans); } msg.textContent = 'Riddle hint used on clue ' + (ri + 1) + ' (+30 seconds).'; return true; } }
           const inn = G.names.map((_, i) => i).filter(i => i !== G.ki && !crossed.has(i));
           if (!inn.length) return false;
           crossed.add(pickK(inn)); render(); msg.textContent = 'Hint: one innocent name crossed out.';
@@ -4584,7 +4592,6 @@ function makeStory(G) {
         },
         check() { if (over) return; if (!replaying) { cur.t += 10; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); saveSoon(); } { const tx = (crossed.has(G.ki) ? 'The killer is crossed out. Re-check your clues.' : 'The killer is still on your list. Keep going.') + ' (+10 seconds for checking)'; msg.textContent = tx; if (!replaying) popBox('Check result', tx); } },
         scrolls: true,
-        noUndo: true,
         noPad: true,
         solve() { G.names.forEach((_, i) => { if (i !== G.ki) crossed.add(i); }); render(); finish(); },
       };
@@ -4859,7 +4866,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '75 · Dec 3';
+const APP_VERSION = '76 · Dec 13';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -4887,6 +4894,8 @@ function toggleLive() {
   }
 }
 function isDark() { return save.dark == null ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) : !!save.dark; }
+function setCut() { try { const sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); document.documentElement.style.setProperty('--cut', (sa && window.innerWidth >= 420) ? '66px' : '0px'); } catch (e) {} }
+setCut(); addEventListener('resize', setCut);
 function applyTheme() { document.documentElement.classList.toggle('dark', isDark()); document.querySelectorAll('.themebtn').forEach(b => b.textContent = isDark() ? '☾' : '☀'); const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#12161d'; }
 function toggleTheme() { save.dark = !isDark(); persist(); applyTheme(); }
 const FS_STEPS = [0.85, 1, 1.15, 1.3, 1.5];
