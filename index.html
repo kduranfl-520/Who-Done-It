@@ -4621,8 +4621,20 @@ const STORIES = [
     outro: `The fireflies lit up again as {k} was named. The name the clues could not shake had been in the court's roll all along.`,
     src: [`The forest sprite says that`, `A hedgehog swears that`, `The moth messenger reports that`, `The toadstool ring shows that`, `An owl insists that`] }
 ];
+function nextStory() {
+  let bag = [], last = -1;
+  try { const s = JSON.parse(localStorage.getItem('wdi_bag') || '{}'); bag = Array.isArray(s.bag) ? s.bag.filter(i => i >= 0 && i < STORIES.length) : []; last = typeof s.last === 'number' ? s.last : -1; } catch (e) {}
+  if (!bag.length) {
+    bag = STORIES.map((_, i) => i);
+    for (let i = bag.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+    if (bag[bag.length - 1] === last && bag.length > 1) { const t = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = t; }
+  }
+  const idx = bag.pop();
+  try { localStorage.setItem('wdi_bag', JSON.stringify({ bag, last: idx })); } catch (e) {}
+  return STORIES[idx];
+}
 function makeStory(G) {
-  const st = pickK(STORIES), taken = new Set(G.names), k = G.names[G.ki];
+  const st = nextStory(), taken = new Set(G.names), k = G.names[G.ki];
   const v = pickK(NAMES.filter(n => !taken.has(n)));
   const fill = t => t.split('{v}').join(v).split('{k}').join(k);
   const srcs = shuffleK(st.src);
@@ -5079,7 +5091,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '91 · Dec 13';
+const APP_VERSION = '92 · Dec 13';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
