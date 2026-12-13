@@ -4367,6 +4367,27 @@ function buildCands(K){
   const nwl=NW.map((w,i)=>[w,i]);
   {let g=0;for(let t=0;t<200&&g<2;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length+y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words and count the letters in each. The killer's name has as many letters as both added together.`,`${x[0].length} + ${y[0].length} = ${n} letters.`,s=>s.length===n);}}
    for(let t=0;t<200&&g<3;t++){const x=nwl[rnd(13)],y=nwl[rnd(13)];if(x[0].length-y[0].length===n&&x[0]!==y[0]){g++;rid("rnw",`Spell out the numbers ${x[1]} and ${y[1]} as words. The killer's name has as many letters as the first word has more than the second.`,`${x[0].length} − ${y[0].length} = ${n} letters.`,s=>s.length===n);}}}
+  {const LVW=window.__KLVL||0;
+   const UN=[["spider","legs",8],["octopus","arms",8],["tricycle","wheels",3],["bicycle","wheels",2],["hand","fingers",5],["car","wheels",4],["insect","legs",6],["triangle","sides",3],["hexagon","sides",6],["guitar","strings",6],["star","points",5],["die","faces",6],["chair","legs",4],["table","legs",4],["stop sign","sides",8],["week","days",7],["rainbow","colors",7],["pentagon","sides",5],["octagon","sides",8],["dog","legs",4],["bird","legs",2],["foot","toes",5],["cube","faces",6],["ant","legs",6],["crab","legs",10],["clover","leaves",3],["tripod","legs",3],["quartet","musicians",4],["trio","singers",3],["bee","wings",4],["bicycle","pedals",2],["pair of gloves","fingers",10],["pair of shoes","shoes",2],["dozen","eggs",12],["square","corners",4],["pyramid","faces",4]];
+   const pl=(u,k)=>k===1?`1 ${u[0]}`:`${k} ${u[0]==="insect"?"insects":u[0]==="die"?"dice":u[0]==="foot"?"feet":u[0]==="pair of gloves"?"pairs of gloves":u[0]==="pair of shoes"?"pairs of shoes":u[0]==="stop sign"?"stop signs":u[0]+"s"}`;
+   const tail=(v,sub,tx)=>{ if(v===n)rid(sub,`${tx} The killer's name has exactly that many letters.`,`${tx.includes("=")?"":""}${v} letters.`,s=>s.length===n);};
+   let gc=0;const cmp=(sub,tx,v,work)=>{if(gc>=10||v<1||v>16)return;gc++;
+     if(v===n)rid(sub,`${tx} The killer's name has exactly that many letters.`,`${work} letters.`,s=>s.length===n);
+     else if(v<n)rid(sub,`${tx} The killer's name has more letters than that.`,`${work}, so more than ${v} letters.`,s=>s.length>v);
+     else rid(sub,`${tx} The killer's name has fewer letters than that.`,`${work}, so fewer than ${v} letters.`,s=>s.length<v);};
+   const an=w=>(/^[aeiou]/.test(w)?'An ':'A ')+w;
+   const P=()=>UN[rnd(UN.length)];
+   for(let t=0;t<400;t++){const a=P(),b=P(),k=2+rnd(4),m=2+rnd(3),c=1+rnd(6);
+     const mode=rnd(8);
+     if(mode===0){const v=k*a[2];cmp("wp1",`How many ${a[1]} are there on ${pl(a,k)}?`,v,`${k} × ${a[2]} = ${v}`);}
+     else if(mode===1){const v=k*a[2]+c;cmp("wp2",`Count the ${a[1]} on ${pl(a,k)}, then add ${c}.`,v,`${k} × ${a[2]} + ${c} = ${v}`);}
+     else if(mode===2){const v=k*a[2]-c;if(v>0)cmp("wp3",`Count the ${a[1]} on ${pl(a,k)}, then take away ${c}.`,v,`${k} × ${a[2]} − ${c} = ${v}`);}
+     else if(mode===3&&a[2]%2===0){const v=a[2]/2;cmp("wp4",`Take half the ${a[1]} on one ${a[0]}.`,v,`half of ${a[2]} = ${v}`);}
+     else if(mode===4&&a!==b){const v=a[2]+b[2];cmp("wp5",`${an(a[0])} has ${a[2]} ${a[1]}. ${an(b[0])} has ${b[2]} ${b[1]}. Add the two numbers together.`,v,`${a[2]} + ${b[2]} = ${v}`);}
+     else if(mode===5&&a!==b&&a[2]>b[2]){const v=a[2]-b[2];cmp("wp6",`${an(a[0])} has ${a[2]} ${a[1]}. ${an(b[0])} has ${b[2]} ${b[1]}. Find the difference between the two numbers.`,v,`${a[2]} − ${b[2]} = ${v}`);}
+     else if(mode===6&&LVW>0&&a!==b){const v=k*a[2]+m*b[2];cmp("wp7",`Count the ${a[1]} on ${pl(a,k)} and the ${b[1]} on ${pl(b,m)}, and add them up.`,v,`${k} × ${a[2]} + ${m} × ${b[2]} = ${v}`);}
+     else if(mode===7&&LVW>0&&a!==b){const v=k*a[2]-m*b[2];if(v>0)cmp("wp8",`Count the ${a[1]} on ${pl(a,k)}, then subtract the ${b[1]} on ${pl(b,m)}.`,v,`${k} × ${a[2]} − ${m} × ${b[2]} = ${v}`);}
+   }}
   const PH=[["legs on a spider",8],["sides on a hexagon",6],["days in a week",7],["points on a star",5],["strings on a guitar",6],["colors in a rainbow",7],["sides on a triangle",3],["wheels on a tricycle",3],["arms on an octopus",8],["players on a baseball field",9],["planets in our solar system",8],["legs on a four-legged table",4],["fingers on one hand",5],["houses at Hogwarts",4],["continents on Earth",7],["Great Lakes",5],["hearts an octopus has",3],["sides on a stop sign",8],["wheels on a bicycle",2],["ounces in a pound minus ten",6],["seasons in a year",4],["suits in a deck of cards",4],["sides on a pentagon",5],["legs on an insect",6],["keys on a standard piano octave, white ones",7],["players on a basketball team on court",5],["players on a soccer team on the field",11],["wonders of the ancient world",7],["dwarfs with Snow White",7],["days in a leap week of Monday to Friday",5],["sides on a cube-shaped die",6],["corners on a triangle",3],["wheels on a car, not counting the spare",4],["blind mice in the nursery rhyme",3],["little pigs in the fairy tale",3],["bears in the Goldilocks story",3],["musketeers in the famous book",3],["ghosts who visit Scrooge",4],["points on a compass",4],["notes in a musical scale",7],["sides on an octagon",8],["wise men who followed the star",3],["Ninja Turtles",4],["fingers on both hands",10],["toes on one foot",5],["rings on the Olympic flag",5],["vowels in the alphabet",5]];
   {let g=0;for(let t=0;t<300&&g<2;t++){const x=PH[rnd(PH.length)],y=PH[rnd(PH.length)];if(x===y)continue;
     if(x[1]+y[1]===n){g++;rid("rlen2",`Take the number of ${x[0]} and add the number of ${y[0]}. The killer's name has exactly that many letters.`,`${x[1]} + ${y[1]} = ${n} letters.`,s=>s.length===n);}
@@ -4415,7 +4436,7 @@ function buildCands(K){
       const rel=ix<t?"before":"after";rid("malpha",`Start at ${U(AB[b])} in the alphabet, move ${d1} places forward, then ${d2} places back${LV>=2?", then "+d3+" places forward":""}. The killer's name ${useE?"ends":"starts"} with a letter that comes ${rel} that one in the alphabet.`,`${U(AB[b])} + ${d1} = ${U(AB[b+d1])}, back ${d2} gives ${U(AB[b+d1-d2])}${LV>=2?", forward "+d3+" lands on "+U(AB[t]):""}. ${U(useE?Ln:L0)} comes ${rel} ${U(AB[t])}.`,useE?(ix<t?s=>AB.indexOf(s[s.length-1])<t:s=>AB.indexOf(s[s.length-1])>t):(ix<t?s=>AB.indexOf(s[0])<t:s=>AB.indexOf(s[0])>t));}
    }
   }
-  {const cn={};out.forEach(c=>{if(c.sub)cn[c.sub]=(cn[c.sub]||0)+1;});out.forEach(c=>{if(c.sub)c.w=2.6*Math.min(1,2.5/cn[c.sub])*(0.5+rnd(110)/100)*(c.sub==='malpha'?0.4:1);});}
+  {const cn={};out.forEach(c=>{if(c.sub)cn[c.sub]=(cn[c.sub]||0)+1;});out.forEach(c=>{if(c.sub)c.w=2.6*Math.min(1,2.5/cn[c.sub])*(0.5+rnd(110)/100)*(c.sub==='malpha'?0.4:1)*(/^wp/.test(c.sub)?2.4:1);});}
   return out;
 }
 function orderK(clues,names){
@@ -5058,7 +5079,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '89 · Dec 13';
+const APP_VERSION = '90 · Dec 13';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
