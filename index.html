@@ -4498,7 +4498,7 @@ function makeStory(G) {
     desc: 'Cross out every name that breaks a clue',
     howList: [
       'Cross out every name that solves a clue.',
-      'A hint solves the riddle on screen for +30 seconds, or crosses off one innocent name. Three per game.',
+      'A hint solves the riddle on screen for +20 seconds, or crosses off one innocent name. Three per game.',
       'Each Check costs +10 seconds.',
       'Guessing costs time: +10 seconds for each name with no on-screen clue support.',
       'Last name left is the killer.'
@@ -4583,15 +4583,15 @@ function makeStory(G) {
         hintAsk(go) {
           if (over) return;
           const ri = clueState().act.find(i => G.clues[i].ans && !hintedR.has(i));
-          const txt = ri != null ? 'Solve the riddle on clue ' + (ri + 1) + '? This adds 30 seconds to your time and uses one of your 3 hints.' : 'Cross off one innocent name? This uses one of your 3 hints.';
+          const txt = ri != null ? 'Solve the riddle on clue ' + (ri + 1) + '? This adds 20 seconds to your time and uses one of your 3 hints.' : 'Cross off one innocent name? This uses one of your 3 hints.';
           document.querySelectorAll('.kwarn').forEach(e => e.remove());
-          const ov = h('div', { class: 'kwarn' }, h('div', { class: 'kwbox' }, h('div', { class: 'kwt', text: 'Use a hint?' }), h('p', { text: txt }), h('button', { class: 'btn alt', text: 'Cancel', onclick: () => ov.remove() }), h('button', { class: 'btn', text: ri != null ? 'Yes, +30 seconds' : 'Yes, use hint', style: 'margin-left:8px', onclick: () => { ov.remove(); go(); } })));
+          const ov = h('div', { class: 'kwarn' }, h('div', { class: 'kwbox' }, h('div', { class: 'kwt', text: 'Use a hint?' }), h('p', { text: txt }), h('button', { class: 'btn alt', text: 'Cancel', onclick: () => ov.remove() }), h('button', { class: 'btn', text: ri != null ? 'Yes, +20 seconds' : 'Yes, use hint', style: 'margin-left:8px', onclick: () => { ov.remove(); go(); } })));
           document.body.appendChild(ov);
         },
         hint() {
           if (over) return false;
           { const cs0 = clueState(); const ri = cs0.act.find(i => G.clues[i].ans && !hintedR.has(i));
-            if (ri != null) { hintedR.add(ri); if (!replaying) { cur.t += 30; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); saveSoon(); popBox('Riddle hint (+30 seconds)', 'Clue ' + (ri + 1) + ': ' + G.clues[ri].ans); } msg.textContent = 'Riddle hint used on clue ' + (ri + 1) + ' (+30 seconds).'; return true; } }
+            if (ri != null) { hintedR.add(ri); if (!replaying) { cur.t += 20; if (cur.timerEl) cur.timerEl.textContent = fmt(cur.t); saveSoon(); popBox('Riddle hint (+20 seconds)', 'Clue ' + (ri + 1) + ': ' + G.clues[ri].ans); } msg.textContent = 'Riddle hint used on clue ' + (ri + 1) + ' (+20 seconds).'; return true; } }
           const inn = G.names.map((_, i) => i).filter(i => i !== G.ki && !crossed.has(i));
           if (!inn.length) return false;
           crossed.add(pickK(inn)); render(); msg.textContent = 'Hint: one innocent name crossed out.';
@@ -4874,7 +4874,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '77 · Dec 13';
+const APP_VERSION = '78 · Dec 13';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
