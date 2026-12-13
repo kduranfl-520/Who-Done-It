@@ -734,8 +734,8 @@ html.dark .brst{color:#a8a08a}
 #app.play{min-height:0;height:min(100vh,var(--hmax,100000px));height:min(100dvh,var(--hmax,100000px))}
 #app.play{padding-bottom:0}
 #app.play .actions:last-child{padding-bottom:8px}
-.kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}.kart{position:relative;margin:-6px -4px 8px;line-height:0;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #000,0 3px 8px #0007}.kart svg{width:100%;height:auto;display:block}.kfold p{display:none}.kstorybtn{position:absolute;right:6px;bottom:5px;background:var(--tbg);color:var(--ton);border:0;border-radius:12px;padding:5px 11px;font:700 11px system-ui,sans-serif;line-height:1.2;cursor:pointer}.kstory::before,.kstory::after{z-index:3}html.dark .kstory .ktitle,html.dark .kstory .kno{color:var(--tac)}</style></head>
-<body><div id="app"><div style="display:flex;height:100vh;align-items:center;justify-content:center;font:700 22px Georgia,serif;color:#e8d9b5;letter-spacing:.05em;background:#12161d">Who Done It&hellip;</div></div><script>
+.kstory{margin:0 0 8px;padding-bottom:8px;border-bottom:1.5px dashed #8b7a5a}.ktitle{font:700 19px Georgia,serif;color:#8c2f2a;margin-bottom:4px}.kstory p{margin:0;font-size:16px;line-height:1.4;color:#2a2118}.seg button{line-height:1.15;padding:4px 0}.seg button small{display:block;font-size:12px;font-weight:400;opacity:.8;margin-top:3px;font-family:ui-monospace,Menlo,monospace}.kart{position:relative;margin:-6px -4px 8px;line-height:0;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #000,0 3px 8px #0007}.kart svg{width:100%;height:auto;display:block}.kgate>:not(.kstory){display:none!important}.kroot:not(.kgate)>.kstory{display:none}.kbanner{position:relative;margin:-2px -2px 4px}.kbart{margin:0;box-shadow:0 0 0 1px #000,0 2px 5px #0007}.kbart svg{height:46px}.kbrow{display:flex;align-items:center;gap:8px;padding:5px 2px 2px}.kbrow .ktitle{flex:1;min-width:0;padding:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px}.kbanner .kstamp{right:84px;bottom:-2px;font-size:12px;padding:1px 6px}.kstorybtn{flex:none;background:var(--tbg);color:var(--ton);border:0;border-radius:12px;padding:5px 11px;font:700 11px system-ui,sans-serif;line-height:1.2;cursor:pointer}.kstart{display:block;width:100%;margin:12px 0 0;background:var(--tbg);color:var(--ton);border:0;border-radius:10px;padding:13px;font:700 16px system-ui,sans-serif;cursor:pointer}.ksnote{font:12px/1.3 system-ui,sans-serif;text-align:center;opacity:.7;margin-top:7px}.kstoryov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}.kreadbox{max-width:520px;width:100%;margin:0!important;max-height:92vh;overflow:auto}.kstory::before,.kstory::after{z-index:3}html.dark .kstory .ktitle,html.dark .kstory .kno,html.dark .kbanner .ktitle{color:var(--tac)}</style></head>
+<body><script>window.__wderr=[];window.addEventListener('error',function(e){window.__wderr.push((e.message||'error')+' @'+(e.lineno||'?'));});window.addEventListener('unhandledrejection',function(e){window.__wderr.push('promise: '+(e.reason&&e.reason.message||e.reason));});setTimeout(function(){var a=document.getElementById('app');var ok=a&&a.children.length&&!/Who Done It\u2026|Who Done It&hellip;/.test(a.innerText.slice(0,20));if(ok&&!window.__wderr.length)return;if(ok)return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#12161d;color:#e8d9b5;font:16px Georgia,serif;padding:24px;overflow:auto';d.innerHTML='<h2>Something went wrong</h2><p>The app did not start. Please send Claude this text:</p><pre style="white-space:pre-wrap;font-size:13px;color:#f4a9a8">'+(window.__wderr.join('\n')||'no error reported')+'</pre><button style="font:700 16px Georgia;padding:12px 18px;border-radius:10px;border:2px solid #c9a85c;background:#2a3350;color:#e8d9b5" onclick="try{caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){return navigator.serviceWorker.getRegistrations()}).then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){location.reload()})}catch(e){location.reload()}">Refresh the app</button>';document.body.appendChild(d);},4000);</script><div id="app"><div style="display:flex;height:100vh;align-items:center;justify-content:center;font:700 22px Georgia,serif;color:#e8d9b5;letter-spacing:.05em;background:#12161d">Who Done It&hellip;</div></div><script>
 function live() { try { return !!(cur && cur.m.id !== 'killer' && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
 'use strict';
 const MODULES = [];
@@ -4384,21 +4384,36 @@ function buildCands(K){
    ];
    const mkEx=(lo,hi)=>{for(let t=0;t<300;t++){const e=EX[rnd(EX.length)]();if(e&&Number.isInteger(e.v)&&e.v>=lo&&e.v<=hi)return e;}return null;};
    const mkExT=p=>{for(let t=0;t<900;t++){const e=EX[rnd(EX.length)]();if(e&&e.v===p)return e;}return null;};
+   const LV=window.__KLVL==null?1:window.__KLVL;
+   const CH=(L,lo,hi)=>{for(let tr=0;tr<3000;tr++){let x=2+rnd(11);const x0=x,tx=[],wk=[];let ok=true;
+     for(let i=0;i<L&&ok;i++){const o=rnd(6);let y;
+       if(o===0){const c=1+rnd(9);y=x+c;tx.push(`add ${c}`);}
+       else if(o===1){if(x<3){ok=false;break;}const c=1+rnd(Math.min(9,x-1));y=x-c;tx.push(`subtract ${c}`);}
+       else if(o===2){y=x*2;tx.push("double it");}
+       else if(o===3){const c=2+rnd(3);y=x*c;tx.push(`multiply by ${c}`);}
+       else if(o===4){if(x%2){ok=false;break;}y=x/2;tx.push("halve it");}
+       else{const c=2+rnd(3);if(x%c){ok=false;break;}y=x/c;tx.push(`divide by ${c}`);}
+       wk.push(`${tx[i]} gives ${y}`);x=y;}
+     if(ok&&x>=lo&&x<=hi)return {v:x,t:`Start with ${x0}, ${tx.join(", then ")}.`,w:`Start with ${x0}: ${wk.join(", ")}.`};}return null;};
+   const X=(lo,hi)=>LV===1?(mkEx(lo,hi)||CH(2,lo,hi)):CH(LV===0?1:3,lo,hi);
+   const XT=p=>LV===1?(mkExT(p)||CH(2,p,p)):CH(LV===0?1:3,p,p);
    const relN=(x,v,what)=>x>v?["more "+what+" than","more than "+v]:x<v?["fewer "+what+" than","fewer than "+v]:["exactly as many "+what+" as","exactly "+v];
-   for(let i=0;i<3;i++){const e=mkEx(2,13);if(!e)continue;const v=e.v,r=relN(n,v,"letters");
+   for(let i=0;i<3;i++){const e=X(2,13);if(!e)continue;const v=e.v,r=relN(n,v,"letters");
      rid("mlen",`${e.t} The killer's name has ${r[0]} the result.`,`${e.w} The name has ${r[1]} letters.`,n>v?s=>s.length>v:n<v?s=>s.length<v:s=>s.length===v);}
    const TG=()=>(rnd(10)<7?k[rnd(n)]:AB[rnd(26)]);
-   for(let i=0;i<3;i++){const c=TG(),p=AB.indexOf(c)+1,e=mkExT(p);if(!e)continue;const has=k.includes(c);
+   for(let i=0;i<3;i++){const c=TG(),p=AB.indexOf(c)+1,e=XT(p);if(!e)continue;const has=k.includes(c);
      rid("mpos",`${e.t} Count that far through the alphabet (A=1, B=2, and so on). The killer's name ${has?"contains":"does not contain"} that letter.`,`${e.w} That is the letter ${U(c)}. The name ${has?"has":"does not have"} ${U(c)}.`,s=>s.includes(c)===has);}
-   {const pool=WV.concat(WB.filter(w=>w.length<=7)),OPS=[["double it",x=>2*x,"double"],["add two",x=>x+2,"plus two"],["triple it",x=>3*x,"triple"],["subtract one",x=>x-1,"minus one"],["add three",x=>x+3,"plus three"]];
-    for(let i=0,g=0;i<40&&g<2;i++){const w=pool[rnd(pool.length)],vw=vowels(w),op=OPS[rnd(OPS.length)],v=op[1](vw);if(v<1||v>9||vw<1)continue;const r=relN(vc,v,"vowels");g++;
-      rid("mvow",`Count the vowels in the word ${U(w)}, then ${op[0]}. The killer's name has ${r[0]} that result.`,`${U(w)} has ${vw} vowels, ${op[2]} gives ${v}. The name has ${r[1]} vowels.`,vc>v?s=>vowels(s)>v:vc<v?s=>vowels(s)<v:s=>vowels(s)===v);}
-    for(let i=0,g=0;i<40&&g<2;i++){const w=pool[rnd(pool.length)],cw=w.length-vowels(w),op=OPS[rnd(OPS.length)],v=op[1](cw),cc=n-vc;if(v<1||v>10||cw<1)continue;const r=relN(cc,v,"consonants");g++;
-      rid("mcon",`Count the consonants in the word ${U(w)}, then ${op[0]}. The killer's name has ${r[0]} that result.`,`${U(w)} has ${cw} consonants, ${op[2]} gives ${v}. The name has ${r[1]} consonants.`,cc>v?s=>s.length-vowels(s)>v:cc<v?s=>s.length-vowels(s)<v:s=>s.length-vowels(s)===v);}
-    for(let i=0,g=0;i<60&&g<2;i++){const w1=WB[rnd(WB.length)],w2=WB[rnd(WB.length)],c=1+rnd(6),v=w1.length+w2.length-c;if(w1===w2||v<2||v>13)continue;const r=relN(n,v,"letters");g++;
-      rid("mwlen",`Add the number of letters in ${U(w1)} and in ${U(w2)}, then take away ${c}. The killer's name has ${r[0]} that result.`,`${w1.length} + ${w2.length} = ${w1.length+w2.length}, then \u2212 ${c} = ${v}. The name has ${r[1]} letters.`,n>v?s=>s.length>v:n<v?s=>s.length<v:s=>s.length===v);}}
-   for(let i=0,g=0;i<40&&g<2;i++){const b=3+rnd(16),d1=3+rnd(5),d2=1+rnd(4),t=b+d1-d2;if(t<4||t>21)continue;const i0=AB.indexOf(L0),i1=AB.indexOf(Ln),useE=rnd(2)===1,ix=useE?i1:i0;if(ix===t)continue;g++;
-     const rel=ix<t?"before":"after";rid("malpha",`Start at ${U(AB[b])} in the alphabet, move ${d1} places forward, then ${d2} places back. The killer's name ${useE?"ends":"starts"} with a letter that comes ${rel} that one in the alphabet.`,`${U(AB[b])} + ${d1} = ${U(AB[b+d1])}, then back ${d2} lands on ${U(AB[t])}. ${U(useE?Ln:L0)} comes ${rel} ${U(AB[t])}.`,useE?(ix<t?s=>AB.indexOf(s[s.length-1])<t:s=>AB.indexOf(s[s.length-1])>t):(ix<t?s=>AB.indexOf(s[0])<t:s=>AB.indexOf(s[0])>t));}
+   if(LV>0){const pool=WV.concat(WB.filter(w=>w.length<=7)),OPS=[["double it",x=>2*x,"double"],["add two",x=>x+2,"plus two"],["triple it",x=>3*x,"triple"],["subtract one",x=>x-1,"minus one"],["add three",x=>x+3,"plus three"],["add one",x=>x+1,"plus one"],["subtract two",x=>x-2,"minus two"]];
+    const chainOps=(x0)=>{let x=x0,tx=[],wk=[];const cnt=LV>=2?2:1;for(let j=0;j<cnt;j++){const op=OPS[rnd(OPS.length)];const y=op[1](x);if(y<1||y>12)return null;tx.push(op[0]);wk.push(`${op[2]} gives ${y}`);x=y;}return {v:x,t:tx.join(", then "),w:wk.join(", then ")};};
+    for(let i=0,g=0;i<80&&g<2;i++){const w=pool[rnd(pool.length)],vw=vowels(w);if(vw<1)continue;const ch=chainOps(vw);if(!ch)continue;const v=ch.v,r=relN(vc,v,"vowels");g++;
+      rid("mvow",`Count the vowels in the word ${U(w)}, then ${ch.t}. The killer's name has ${r[0]} that result.`,`${U(w)} has ${vw} vowels, ${ch.w}. The name has ${r[1]} vowels.`,vc>v?s=>vowels(s)>v:vc<v?s=>vowels(s)<v:s=>vowels(s)===v);}
+    for(let i=0,g=0;i<80&&g<2;i++){const w=pool[rnd(pool.length)],cw=w.length-vowels(w),cc=n-vc;if(cw<1)continue;const ch=chainOps(cw);if(!ch)continue;const v=ch.v,r=relN(cc,v,"consonants");g++;
+      rid("mcon",`Count the consonants in the word ${U(w)}, then ${ch.t}. The killer's name has ${r[0]} that result.`,`${U(w)} has ${cw} consonants, ${ch.w}. The name has ${r[1]} consonants.`,cc>v?s=>s.length-vowels(s)>v:cc<v?s=>s.length-vowels(s)<v:s=>s.length-vowels(s)===v);}
+    for(let i=0,g=0;i<80&&g<2;i++){const w1=WB[rnd(WB.length)],w2=WB[rnd(WB.length)],c=1+rnd(6),d=1+rnd(5);if(w1===w2)continue;const v=LV>=2?w1.length+w2.length-c+d:w1.length+w2.length-c;if(v<2||v>13)continue;const r=relN(n,v,"letters");g++;
+      rid("mwlen",`Add the number of letters in ${U(w1)} and in ${U(w2)}, take away ${c}${LV>=2?", then add "+d:""}. The killer's name has ${r[0]} that result.`,`${w1.length} + ${w2.length} = ${w1.length+w2.length}, − ${c}${LV>=2?", + "+d:""} = ${v}. The name has ${r[1]} letters.`,n>v?s=>s.length>v:n<v?s=>s.length<v:s=>s.length===v);}
+    for(let i=0,g=0;i<60&&g<2;i++){const b=3+rnd(16),d1=3+rnd(5),d2=1+rnd(4),d3=LV>=2?1+rnd(4):0,t=b+d1-d2+d3;if(t<4||t>21)continue;const i0=AB.indexOf(L0),i1=AB.indexOf(Ln),useE=rnd(2)===1,ix=useE?i1:i0;if(ix===t)continue;g++;
+      const rel=ix<t?"before":"after";rid("malpha",`Start at ${U(AB[b])} in the alphabet, move ${d1} places forward, then ${d2} places back${LV>=2?", then "+d3+" places forward":""}. The killer's name ${useE?"ends":"starts"} with a letter that comes ${rel} that one in the alphabet.`,`${U(AB[b])} + ${d1} = ${U(AB[b+d1])}, back ${d2} gives ${U(AB[b+d1-d2])}${LV>=2?", forward "+d3+" lands on "+U(AB[t]):""}. ${U(useE?Ln:L0)} comes ${rel} ${U(AB[t])}.`,useE?(ix<t?s=>AB.indexOf(s[s.length-1])<t:s=>AB.indexOf(s[s.length-1])>t):(ix<t?s=>AB.indexOf(s[0])<t:s=>AB.indexOf(s[0])>t));}
+   }
   }
   {const cn={};out.forEach(c=>{if(c.sub)cn[c.sub]=(cn[c.sub]||0)+1;});out.forEach(c=>{if(c.sub)c.w=2.6*Math.min(1,2.5/cn[c.sub])*(0.5+rnd(110)/100)*(c.sub==='malpha'?0.4:1);});}
   return out;
@@ -4429,7 +4444,7 @@ function minimal(cl,names,mn){const F=cl.map(c=>names.map(n=>c.test(n)?0:1)),cnt
     if(drop<0)break;alive[drop]=false;left--;for(let j=0;j<names.length;j++)if(F[drop][j])cnt[j]--;}
   return cl.filter((_,i)=>alive[i]);}
 function prune(cl,names){let rem=names,out=[];for(const c of cl){const nx=rem.filter(n=>c.test(n));if(nx.length<rem.length){out.push(c);rem=nx;}}return out;}
-function generate(N){
+function generate(N){window.__KLVL=N<=60?0:N<=200?1:2;
   for(let tries=0;tries<100;tries++){
     const names=shuffleK(NAMES).slice(0,N),ki=rnd(N),K=names[ki];
     const cands=buildCands(K),limit={let:3,start:2,end:1,not:2,rid:9},used={};
@@ -4628,23 +4643,36 @@ const THEMES = [{"n": "Lighthouse", "ac": "#e8b94a", "on": "#14263a", "ac2": "#e
       if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitNm()); nameEls.forEach(e => ro.observe(e)); }
       const count = h('span', { class: 'kcount' });
       const left = () => G.names.length - crossed.size;
-      let storyOpen = false, lastFold = null;
       const TH = THEMES[story.th] || THEMES[0];
-      const artEl = h('div', { class: 'kart' });
-      function themeSvg(fold) {
+      let gate = !(cur && (cur.t > 0 || cur.actions.length > 0 || cur.hints > 0));
+      function themeSvg(fold, u) {
         const sc = fold ? TH.strip : TH.full, vb = fold ? TH.svb : '0 0 340 150';
-        return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + TH.n + ' scene"><defs>' + sc + '<filter id="thn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0"/></filter><radialGradient id="thv" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><rect width="340" height="150" fill="url(#thv)"/><rect width="340" height="150" filter="url(#thn)" opacity=".2"/></svg>';
+        return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + TH.n + ' scene"><defs>' + sc + '<filter id="thn' + u + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0"/></filter><radialGradient id="thv' + u + '" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><rect width="340" height="150" fill="url(#thv' + u + ')"/><rect width="340" height="150" filter="url(#thn' + u + ')" opacity=".2"/></svg>';
       }
-      function drawArt() {
-        const started = crossed.size > 0, fold = started && !storyOpen, key = fold + '|' + started + '|' + storyOpen;
-        if (storyEl) storyEl.classList.toggle('kfold', fold);
-        if (key === lastFold) return; lastFold = key;
-        artEl.innerHTML = themeSvg(fold);
-        if (started) artEl.appendChild(h('button', { class: 'kstorybtn nolog', text: storyOpen ? 'Story \u25B4' : 'Story \u25BE', onclick: ev => { ev.stopPropagation(); storyOpen = !storyOpen; drawArt(); } }));
+      const introArt = h('div', { class: 'kart' });
+      const bannerArt = h('div', { class: 'kart kbart' });
+      const hideActs = on => setTimeout(() => { const a = document.querySelector('.actions'); if (a) a.style.display = on ? 'none' : ''; }, 0);
+      function readStory() {
+        if (document.getElementById('kstoryov')) return;
+        const was = !!cur.paused; cur.paused = true;
+        const art = h('div', { class: 'kart' }); art.innerHTML = themeSvg(false, 'r');
+        const close = () => { ov.remove(); cur.paused = was; };
+        const ov = h('div', { class: 'kstoryov', id: 'kstoryov', style: '--tac:' + TH.ac2 + ';--ton:' + TH.on + ';--tbg:' + TH.ac },
+          h('div', { class: 'kstory kreadbox' }, art, h('div', { class: 'kno', text: 'CASE FILE N\u00BA ' + story.no + ' \u00B7 CONFIDENTIAL' }), h('div', { class: 'ktitle', text: story.title }), h('p', { text: story.intro }),
+            h('div', { class: 'ksnote', text: 'The clock is paused while you read.' }),
+            h('button', { class: 'kstart nolog', text: 'Back to the case', onclick: ev => { ev.stopPropagation(); close(); } })));
+        document.body.appendChild(ov);
       }
-      let storyEl = null;
+      const bannerEl = h('div', { class: 'kbanner' }, bannerArt,
+        h('div', { class: 'kbrow' }, h('div', { class: 'ktitle', text: story.title }), h('button', { class: 'kstorybtn nolog', text: 'Story \u25BE', onclick: ev => { ev.stopPropagation(); readStory(); } })), stamp);
+      function begin() {
+        gate = false; introArt.innerHTML = ''; bannerArt.innerHTML = themeSvg(true, 'b');
+        const r = document.querySelector('.kroot'); if (r) r.classList.remove('kgate');
+        hideActs(false); const sc = document.querySelector('.pwrap'); if (sc) sc.scrollTop = 0; window.scrollTo(0, 0);
+      }
+      if (gate) introArt.innerHTML = themeSvg(false, 'i'); else bannerArt.innerHTML = themeSvg(true, 'b');
+      hideActs(gate);
       function render() {
-        drawArt();
         const cs = clueState();
         clueEls.forEach((e, i) => { const act = cs.act.includes(i); e.className = 'kclue' + (cs.st[i] ? ' done' : '') + (showAll || act ? '' : ' kh'); });
         const usedN = cs.st.filter(Boolean).length;
@@ -4701,7 +4729,7 @@ const THEMES = [{"n": "Lighthouse", "ac": "#e8b94a", "on": "#14263a", "ac2": "#e
       }
       render();
       return {
-        node: h('div', {}, (storyEl = h('div', { class: 'kstory' + (crossed.size > 0 ? ' kfold' : ''), style: '--tac:' + TH.ac2 + ';--ton:' + TH.on + ';--tbg:' + TH.ac }, artEl, h('div', { class: 'kno', text: 'CASE FILE Nº ' + story.no + ' · CONFIDENTIAL' }), h('div', { class: 'ktitle', text: story.title }), h('p', { text: story.intro }), stamp)), h('div', { class: 'kstick' }, h('div', { class: 'ksec' }, h('span', { text: 'The clues' }), progress), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count)), h('div', { class: 'knames' }, nameEls), msg),
+        node: h('div', { class: 'kroot' + (gate ? ' kgate' : ''), style: '--tac:' + TH.ac2 + ';--ton:' + TH.on + ';--tbg:' + TH.ac }, h('div', { class: 'kstory' }, introArt, h('div', { class: 'kno', text: 'CASE FILE Nº ' + story.no + ' · CONFIDENTIAL' }), h('div', { class: 'ktitle', text: story.title }), h('p', { text: story.intro }), h('button', { class: 'kstart nolog', text: 'Start the case', onclick: ev => { ev.stopPropagation(); begin(); } }), h('div', { class: 'ksnote', text: 'The clock starts when you cross off your first name.' })), h('div', { class: 'kstick' }, bannerEl, h('div', { class: 'ksec' }, h('span', { text: 'The clues' }), progress), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count)), h('div', { class: 'knames' }, nameEls), msg),
         hintAsk(go) {
           if (over) return;
           const ri = clueState().act.find(i => G.clues[i].ans && !hintedR.has(i));
@@ -4996,7 +5024,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '84 · Dec 13';
+const APP_VERSION = '87 · Dec 13';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
