@@ -4874,7 +4874,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '79 · Dec 13';
+const APP_VERSION = '80 · Dec 13';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -4902,7 +4902,7 @@ function toggleLive() {
   }
 }
 function isDark() { return save.dark == null ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) : !!save.dark; }
-function setCut() { try { const sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); document.documentElement.style.setProperty('--hmax', (sa && window.innerWidth >= 420 && screen.height > 300) ? (screen.height - 66) + 'px' : '100000px'); } catch (e) {} }
+function setCut() { try { const sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); document.documentElement.style.setProperty('--hmax', (sa && window.innerWidth >= 420) ? Math.max(300, window.innerHeight - 14) + 'px' : '100000px'); } catch (e) {} }
 setCut(); addEventListener('resize', setCut);
 function applyTheme() { document.documentElement.classList.toggle('dark', isDark()); document.querySelectorAll('.themebtn').forEach(b => b.textContent = isDark() ? '☾' : '☀'); const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#12161d'; }
 function toggleTheme() { save.dark = !isDark(); persist(); applyTheme(); }
