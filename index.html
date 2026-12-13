@@ -4580,6 +4580,14 @@ function makeStory(G) {
       render();
       return {
         node: h('div', {}, h('div', { class: 'kstory' }, h('div', { class: 'kno', text: 'CASE FILE Nº ' + story.no + ' · CONFIDENTIAL' }), h('div', { class: 'ktitle', text: story.title }), h('p', { text: story.intro }), stamp), h('div', { class: 'kstick' }, h('div', { class: 'ksec' }, h('span', { text: 'The clues' }), progress), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count)), h('div', { class: 'knames' }, nameEls), msg),
+        hintAsk(go) {
+          if (over) return;
+          const ri = clueState().act.find(i => G.clues[i].ans && !hintedR.has(i));
+          const txt = ri != null ? 'Solve the riddle on clue ' + (ri + 1) + '? This adds 30 seconds to your time and uses one of your 3 hints.' : 'Cross off one innocent name? This uses one of your 3 hints.';
+          document.querySelectorAll('.kwarn').forEach(e => e.remove());
+          const ov = h('div', { class: 'kwarn' }, h('div', { class: 'kwbox' }, h('div', { class: 'kwt', text: 'Use a hint?' }), h('p', { text: txt }), h('button', { class: 'btn alt', text: 'Cancel', onclick: () => ov.remove() }), h('button', { class: 'btn', text: ri != null ? 'Yes, +30 seconds' : 'Yes, use hint', style: 'margin-left:8px', onclick: () => { ov.remove(); go(); } })));
+          document.body.appendChild(ov);
+        },
         hint() {
           if (over) return false;
           { const cs0 = clueState(); const ri = cs0.act.find(i => G.clues[i].ans && !hintedR.has(i));
@@ -4866,7 +4874,7 @@ const SAVE_KEY = 'killerIsnt.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '76 · Dec 13';
+const APP_VERSION = '77 · Dec 13';
 if (!save.lvl) save.lvl = {};
 if (!save.lvlInit) {
   save.lvlInit = true;
@@ -5165,7 +5173,7 @@ function startPuzzle(m, opts) {
   const baseP = [10, 20, 35, 55, 80][cur.diff] || 10, hintCost = Math.round(baseP * 0.5), fillCost = Math.round(baseP * 0.35);
   const KMAXH = 3;
   const hintLbl = () => cur.m.id === 'killer' ? 'Hint (' + Math.max(0, KMAXH - cur.hints) + ')' : 'Hint' + (cur.hints ? ' (' + cur.hints + ')' : '') + '';
-  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: hintLbl(), onclick: () => { if (cur.won || (cur.m.id === 'killer' && cur.hints >= KMAXH)) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); hintBtn.disabled = cur.m.id === 'killer' && cur.hints >= KMAXH; rec({ h: 1 }); } } });
+  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: hintLbl(), onclick: () => { if (cur.won || (cur.m.id === 'killer' && cur.hints >= KMAXH)) return; if (p.hintAsk && !hintBtn._ok) { p.hintAsk(() => { hintBtn._ok = true; try { hintBtn.click(); } finally { hintBtn._ok = false; } }); return; } if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); hintBtn.disabled = cur.m.id === 'killer' && cur.hints >= KMAXH; rec({ h: 1 }); } } });
   const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
   const newBtn = h('button', { class: 'btn alt', text: 'New puzzle', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
   const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
